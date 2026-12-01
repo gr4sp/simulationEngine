@@ -240,12 +240,15 @@ the model 100 times and takes several hours; the later steps read its output dir
 
 | Article artefact | Command |
 |---|---|
+| One run of the base case, seed N (`runGr4sp.bat` / `.sh` pass no seed, so MASON seeds from the clock) | `java -Xmx3g -cp "build/classes/java/main;build/resources/main;build/runtime-libs/*" core.Gr4spSim -seed N` from the project root (`:` for `;` on Linux / macOS); about 1.5 min on a 24-core laptop, outputs in `csv/VIC/` |
 | 100-seed runs and the validation table (NSE, Bias, RMSE; MAE and NRMSE in the supplement) | `python experiments/validation/seed_ensemble.py OUT_DIR 100 10` (100 seeds, 10 in parallel; writes `seed_summary.md`; give OUT_DIR as an absolute path) |
 | Emissions on the inventory's July-June year | `python experiments/validation/emissions_year_basis.py OUT_DIR` |
 | Tariff's wholesale term against the primary price (`tariff_wholesale_basis.md`) | `python experiments/validation/tariff_wholesale_basis.py OUT_DIR` |
 | Validation figures with the seed band | `python experiments/validation/seed_band_figures.py OUT_DIR --runs OUT_DIR` (from the committed results alone: `python experiments/validation/seed_band_figures.py experiments/validation/ensemble_2026-11-28 ./out`) |
 | Price duration curves; monthly price on both bases (`price_basis.md`) | `python experiments/validation/seed_price_duration.py OUT_DIR OUT_DIR 100 10` (reruns the seeds with a half-hourly log; needs `psql` on the PATH, or its path in the `PSQL` environment variable) |
 | Recursive emission index: consistency and comparison with NGA Factors and AEMO CDEII | `python experiments/validation/emissions_index.py OUT_DIR OUT_DIR` |
+| Numbers quoted in the validation text, with their Monte Carlo SE (`text_numbers.md`) | `python experiments/validation/ensemble_text_numbers.py OUT_DIR` (after the rows above and `seed_price_duration.py`) |
+| Monte Carlo SE of the tables, seed-band coverage (`r11_mc_error.md`) | `python experiments/validation/r11_mc_error.py OUT_DIR` |
 | Network losses per SPM level (`simulationSettings/network_losses_VIC.csv`) from the AER economic benchmarking RINs | `python scripts/data/network_losses_vic.py DNSP_RIN_DIR TNSP_RIN_DIR simulationSettings/network_losses_VIC.csv` (AER downloads of the five Victorian DNSPs and of AusNet Services (ET)) |
 | Price events (no carbon price, Hazelwood open, gas at its 2015 price) | `python experiments/validation/price_events.py OUT_DIR EVENTS_DIR` (event runs as listed in `experiments/validation/price_events_2026-11-23/settings_changes.md`) |
 
@@ -349,7 +352,11 @@ fetching rather than citing:
 | 2.0 | [8320754](https://zenodo.org/records/8320754) | Additional input datasets, simulation outputs, and sensitivity and uncertainty analysis results — including the 14 scenario archives. |
 | 3.0 | [22172036](https://zenodo.org/records/22172036) | The validation ensemble, the pinned business-as-usual run behind Table 4, and the EET screening table. |
 
-`backupDB/` holds the database dumps the setup script restores from. Version 1.0 above is the archived, citable version of the input database.
+`backupDB/` holds the database dumps the setup script restores from. Version 1.0 above archives the dump of 14 December 2020
+(`backupDB/DB-2020-12-14.sql`, same MD5). Release `v0.3.4` reads the later dump `backupDB/DB-2021-8-21.sql`,
+which is in its software archive ([10.5281/zenodo.24627790](https://doi.org/10.5281/zenodo.24627790)).
+The two dumps differ in `tariffshistoric` (`average_dckwh`, 1998-2019) and in 14 re-dated rows of `total_demand_halfhour`
+(1999-2010), and the model reads both tables, so reproduce `v0.3.4` with `DB-2021-8-21.sql`, not with version 1.0.
 
 ---
 
