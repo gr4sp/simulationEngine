@@ -4,7 +4,11 @@ Each figure shows the record, the median over the seed ensemble of seed_ensemble
 seeds (5th to 95th percentile, year by year or month by month). The seeds differ only in the random draws of the model
 (forced outages and other events), so the band is the model's own stochastic spread, not parameter uncertainty and not
 a confidence interval for the record. The legend box gives the median and 5-95 % range of the NSE over the seeds, from
-seed_statistics.csv. These replace the +/-1 and +/-2 RMSE bands of make_figures() in validation_statistics.py, which
+seed_statistics.csv, rounded to the digit its Monte Carlo SE supports (Angela's rule, 30 Nov 2026: the bootstrap SE of
+the median is below one unit of the last printed digit, and the 5th and 95th percentiles take the same digit; SE and
+digits from ensemble_text_numbers.boot_se and .decimals, B = 2,000), never with more decimals than the article's tables
+print (NSE 2, St Vincent de Paul NSE 0 and bias 1, share above 300 $/MWh 2). The record's share above 300 $/MWh in Figure 7
+takes the model's digit. These replace the +/-1 and +/-2 RMSE bands of make_figures() in validation_statistics.py, which
 drew a band of constant width around one run.
 
 Emissions (Figure 2) use the inventory's July-June year, from ENSEMBLE_DIR/emissions_year_basis.csv (emissions_year_basis.py).
@@ -21,6 +25,7 @@ import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import validation_statistics as vs  # noqa: E402
+from ensemble_text_numbers import boot_se, decimals  # noqa: E402
 
 SIM = "#2a78d6"        # simulated: categorical slot 1 (blue)
 SIM_BAND = "#9ec5f4"   # blue ramp step 200
@@ -47,9 +52,23 @@ def spread(wide):
     return wide.median(axis=1), wide.quantile(0.05, axis=1), wide.quantile(0.95, axis=1)
 
 
+def rounding(x, cap=2):
+    """Formatter to the digit that the Monte Carlo SE of the median of the per-seed values x supports, at most cap
+    decimals (the tables' digits)."""
+    x = np.asarray(pd.Series(x).dropna(), float)
+    d = min(decimals(boot_se(x, lambda s: np.quantile(s, 0.5))), cap)
+    return lambda v, sign="": f"{round(float(v), d) + 0.0:{sign}.{max(d, 0)}f}"
+
+
+def q_label(x):
+    """Median (5th to 95th percentile) over the seeds, rounded by rounding()."""
+    x = pd.Series(x).dropna()
+    f = rounding(x)
+    return f"{f(x.median())} ({f(x.quantile(0.05))} to {f(x.quantile(0.95))})"
+
+
 def nse_label(stats, indicator):
-    g = stats[stats.indicator == indicator].NSE
-    return f"NSE {g.median():.2f} ({g.quantile(0.05):.2f} to {g.quantile(0.95):.2f})"
+    return "NSE " + q_label(stats[stats.indicator == indicator].NSE)
 
 
 def main():
@@ -118,7 +137,7 @@ def main():
     ax.set_xlabel("Year ending 30 June")
     ax.set_xticks(range(2000, 2020, 2))
     nse = pd.Series([vs.statistics(w[s].loc[2000:2018], obs)["NSE"] for s in w.columns])
-    ax.legend(handles=handles(f"NSE {nse.median():.2f} ({nse.quantile(0.05):.2f} to {nse.quantile(0.95):.2f}), 2000-2018",
+    ax.legend(handles=handles(f"NSE {q_label(nse)}, 2000-2018",
                               [rec("Record (Victorian inventory, electricity generation)")]),
               loc="lower left", fontsize=8.5)
     save(fig, "ghgeSeedValidation")
@@ -149,10 +168,11 @@ def main():
     axes_style(ax, "Residential tariff (c/kWh, real January 2019 dollars)")
     ax.set_xticks(range(1999, 2020, 2))
     ax.set_ylim(bottom=0)
-    g = stats[stats.indicator == "Tariffs vs St Vincent de Paul"].Bias
+    sv_stats = stats[stats.indicator == "Tariffs vs St Vincent de Paul"]
+    f_nse, f_bias = rounding(sv_stats.NSE, cap=0), rounding(sv_stats.Bias, cap=1)
     ax.legend(handles=handles(nse_label(stats, "Tariffs vs Oakley Greenwood") + " vs Oakley Greenwood",
                               [rec("Record, Oakley Greenwood"), rec("Record, St Vincent de Paul", "--", "s")])
-              + [Line2D([], [], lw=0, label=f"NSE {stats[stats.indicator == 'Tariffs vs St Vincent de Paul'].NSE.median():.0f}, bias {g.median():+.1f} c/kWh vs St Vincent de Paul")],
+              + [Line2D([], [], lw=0, label=f"NSE {f_nse(sv_stats.NSE.median())}, bias {f_bias(sv_stats.Bias.median(), '+')} c/kWh vs St Vincent de Paul")],
               loc="lower right", fontsize=8.5)
     save(fig, "tariffsSeedValidation")
 
@@ -242,9 +262,10 @@ def main():
             ax.set_ylim(-20, 300)
             ax.set_xlim(0, 100)
             y0, y1 = (int(v) for v in per.split("-"))
-            spikes = hh[(hh.year >= y0) & (hh.year <= y1)].groupby("seed").share_above_300.mean().median() * 100
+            per_seed = hh[(hh.year >= y0) & (hh.year <= y1)].groupby("seed").share_above_300.mean() * 100
+            f = rounding(per_seed)
             rec_spikes = np.interp(300, r.values[::-1], r.index.values[::-1])
-            ax.text(98, 285, f"Above 300 $/MWh: record {rec_spikes:.2f} %,\nmodel {spikes:.2f} % of half-hours",
+            ax.text(98, 285, f"Above 300 $/MWh: record {f(rec_spikes)} %,\nmodel {f(per_seed.median())} % of half-hours",
                     ha="right", va="top", fontsize=8, color="#555555")
             axes_style(ax, "Price (nominal $/MWh)" if per == periods[0] else "")
             ax.set_xlabel("Share of half-hours at or above the price (%)")
