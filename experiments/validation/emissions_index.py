@@ -72,6 +72,20 @@ def nga():
 
 def cdeii():
     """AEMO CDEII, VIC1, summed over July-June years (complete years only)."""
+    g = cdeii_daily().groupby("fy")
+    out = pd.DataFrame({"cdeii": g.TOTAL_EMISSIONS.sum() / g.TOTAL_SENT_OUT_ENERGY.sum(), "days": g.size()})
+    return out[out.days >= 365]
+
+
+def cdeii_sent_out():
+    """AEMO's sent-out energy of VIC1 (CDEII files), GWh per July-June year (complete years only)."""
+    g = cdeii_daily().groupby("fy")
+    out = pd.DataFrame({"gwh": g.TOTAL_SENT_OUT_ENERGY.sum() / 1000.0, "days": g.size()})
+    return out.loc[out.days >= 365, "gwh"]
+
+
+def cdeii_daily():
+    """AEMO CDEII daily rows of VIC1 (MWh, t CO2-e), with their July-June year."""
     parts = []
     for f in sorted(glob.glob(os.path.join(DATA, "co2eii_summary_results_*.csv"))):
         d = pd.read_csv(f, skiprows=1, header=0, usecols=range(4, 11), on_bad_lines="skip")
@@ -81,9 +95,7 @@ def cdeii():
     d["date"] = [pd.to_datetime(s, dayfirst="/" in s[:3] or s[2] == "/") for s in d.SETTLEMENTDATE.astype(str)]
     d = d.drop_duplicates("date", keep="last").set_index("date").sort_index()
     d["fy"] = d.index.year + (d.index.month >= 7)
-    g = d.groupby("fy")
-    out = pd.DataFrame({"cdeii": g.TOTAL_EMISSIONS.sum() / g.TOTAL_SENT_OUT_ENERGY.sum(), "days": g.size()})
-    return out[out.days >= 365]
+    return d
 
 
 def run_series(f):
