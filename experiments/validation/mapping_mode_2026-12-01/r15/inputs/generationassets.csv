@@ -1,0 +1,138 @@
+asset_id,site_name,fuel_type,technology_type,nameplate_capacity_mw,dispatch_type,full_commercial_use_date,closure_date,expected_closure_date,unit_status
+1,East Market,Oil,SiemensDynamo_Arclamps,0.02,NS,1881-01-01,1921-01-01,,Decomissioned
+2,Elizabeth St,Oil,SiemensDynamo_Arclamps,0.02,NS,1881-01-01,1921-01-01,,Decomissioned
+3,Atheneum Hall,Oil,SiemensDynamo_Arclamps,0.02,NS,1882-01-01,1922-01-01,,Decomissioned
+4,Public Library,Oil,SiemensDynamo_Arclamps,0.02,NS,1882-01-01,1922-01-01,,Decomissioned
+6,Princess Theater,Oil,SiemensDynamo_Arclamps,0.02,NS,1886-01-01,1926-01-01,,Decomissioned
+7,Bourke Swanston Lighting,Oil,SiemensDynamo_Arclamps,0.02,NS,1887-01-01,1928-01-01,,Decomissioned
+8,Her Majesty Theater,Oil,SiemensDynamo_Arclamps,0.02,NS,1887-01-01,1926-01-01,,Decomissioned
+9,Parliament,Oil,SiemensDynamo_Arclamps,0.02,NS,1889-01-01,1929-01-01,,Decomissioned
+11,Heffernan Lane,Oil,SiemensDynamo_Arclamps,0.02,NS,1891-01-01,1931-01-01,,Decomissioned
+12,Opera House,Oil,SiemensDynamo_Arclamps,0.02,NS,1891-01-01,1931-01-01,,Decomissioned
+14,Spencer St old,Gas,Turbine - Steam Sub Critical,0.77,NS,1894-01-01,1926-01-01,,Decomissioned
+24,Metropolitan 1,Oil,SiemensDynamo_Arclamps,0.11,NS,1905-01-01,1935-01-01,,Decomissioned
+25,Geelong old1,Oil,SiemensDynamo_Arclamps,0.05,NS,1905-03-19,1935-03-19,,Decomissioned
+26,Geelong old2,Gas,Turbine - Steam Sub Critical,0.87,NS,1906-01-01,1936-01-01,,Decomissioned
+27,Metropolitan 2,Oil,SiemensDynamo_Arclamps,0.87,NS,1906-01-01,1936-01-01,,Decomissioned
+28,Melbourne City system,Oil,SiemensDynamo_Arclamps,1.57,NS,1906-03-20,1936-03-20,,Decomissioned
+29,Ballarat 5 (DC),Brown Coal,Turbine - Steam Sub Critical,0.3,NS,1912-01-01,1942-01-01,,Decomissioned
+30,Newport A1 (25 cycle),Brown Coal,Turbine - Steam Sub Critical,12.5,NS,1918-04-01,1948-04-01,,Decomissioned
+31,Geelong A1,Brown Coal,Turbine - Steam Sub Critical,1.5,NS,1921-01-01,1951-01-01,,Decomissioned
+32,Newport A5 (25 cycle),Brown Coal,Turbine - Steam Sub Critical,12.5,NS,1921-04-01,1951-04-01,,Decomissioned
+33,Geelong A2,Brown Coal,Turbine - Steam Sub Critical,3,NS,1922-01-01,1952-01-01,,Decomissioned
+34,Newport A3 (25 cycle),Brown Coal,Turbine - Steam Sub Critical,14,NS,1922-04-01,1952-04-01,,Decomissioned
+35,Geelong A3,Brown Coal,Turbine - Steam Sub Critical,3,NS,1923-01-01,1953-01-01,,Decomissioned
+36,Newport A6 (25 cycle),Brown Coal,Turbine - Steam Sub Critical,14,NS,1923-04-01,1953-04-01,,Decomissioned
+37,"Newport B 1,2  (AC 3 phase 50 cycle)",Brown Coal,Turbine - Steam Sub Critical,30,S,1923-04-01,1953-04-01,,Decomissioned
+38,"Yallourn 1,2,3,4 (AC 3 phase 50 cycle)",Brown Coal,Turbine - Steam Sub Critical,50,S,1924-06-15,1954-05-05,,Decomissioned
+39,"Ballarat 1, 2 (AC 3 phase 50 cycle)",Brown Coal,Turbine - Steam Sub Critical,1.4,NS,1925-01-01,1955-01-01,,Decomissioned
+40,Geelong A4,Brown Coal,Turbine - Steam Sub Critical,3,NS,1925-01-01,1955-01-01,,Decomissioned
+41,Yallourn 5 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,12.5,NS,1925-05-05,1955-05-05,,Decomissioned
+42,Rubicon Falls Power Station,Water,Hydro - Gravity,0.28,NS,1928-01-01,2027-01-01,1997-01-01,Upgrade
+43,Spencer St 1,Brown Coal,Turbine - Steam Sub Critical,5.5,NS,1927-01-01,1957-01-01,,Decomissioned
+44,Royston,Water,Hydro - Gravity,0.84,NS,1928-01-01,2027-01-01,1997-01-01,Upgrade
+45,Rubicon (Lower) Power Station,Water,Hydro - Gravity,2.7,NS,1928-01-01,2027-01-01,1997-01-01,Upgrade
+46,"Rubicon Power Station (1,2)",Water,Hydro - Gravity,9.1,NS,1928-01-01,2027-01-01,1997-01-01,Upgrade
+47,Yallourn 6 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,12.5,NS,1928-05-05,1958-05-05,,Decomissioned
+48,Sugarloaf Power Station,Water,Hydro - Gravity,13.5,NS,1929-01-01,1954-01-01,,Decomissioned
+49,Richmond 1 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,15,NS,1929-04-01,1959-04-01,,Decomissioned
+50,Mildura 1,Brown Coal,Turbine - Steam Sub Critical,1,NS,1932-01-01,1962-01-01,,Decomissioned
+51,Yalllourn 7 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,25,S,1932-05-05,1962-05-05,,Decomissioned
+52,Mildura 2,Brown Coal,Turbine - Steam Sub Critical,1,NS,1934-01-01,1964-01-01,,Decomissioned
+53,Spencer St 6,Brown Coal,Turbine - Steam Sub Critical,5.5,NS,1935-01-01,1965-01-01,,Decomissioned
+54,Yalllourn 8 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,25,S,1935-05-05,1965-05-05,,Decomissioned
+55,Ballarat 3 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,1.4,NS,1937-01-01,1967-01-01,,Decomissioned
+56,"Hamilton 5,6",Dry Wood,Spark Ignition Reciprocating Engine,0.71,NS,1937-01-01,1967-01-01,,Decomissioned
+57,Redcliffs A1,Brown Coal,Turbine - Steam Sub Critical,1,S,1937-01-01,1967-01-01,,Decomissioned
+58,"Yalllourn 9, 10 (AC 3 phase 50 cycle)",Brown Coal,Turbine - Steam Sub Critical,50,S,1938-05-05,1968-05-05,,Decomissioned
+59,Spencer St 7 & 8,Brown Coal,Turbine - Steam Sub Critical,6.9,S,1939-01-01,1969-01-01,,Decomissioned
+60,Newport B 3 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,30,S,1939-04-01,1969-04-01,,Decomissioned
+61,Ballarat 4 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,1.4,S,1940-01-01,1970-01-01,,Decomissioned
+62,Mildura 3,Brown Coal,Turbine - Steam Sub Critical,2.5,S,1940-01-01,1970-01-01,,Decomissioned
+63,"Horsham 5,6",Diesel,Spark Ignition Reciprocating Engine,0.82,NS,1943-01-01,1973-01-01,,Decomissioned
+64,Redcliffs A2,Brown Coal,Turbine - Steam Sub Critical,1,S,1943-01-01,1973-01-01,,Decomissioned
+65,Newport A4 (25 cycle),Brown Coal,Turbine - Steam Sub Critical,30,S,1943-04-01,1973-04-01,,Decomissioned
+66,Clover,Water,Hydro - Dam,13,NS,1944-01-01,2057-01-01,2057-01-01,Upgrade
+67,Newport B 8 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,22,S,1944-04-01,1974-04-01,,Decomissioned
+68,Clover,Water,Hydro - Dam,16,NS,1945-01-01,2057-01-01,2057-01-01,Upgrade
+69,Newport C 4 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,30,S,1945-04-01,1975-04-01,,Decomissioned
+70,Hamilton 4,Dry Wood,Spark Ignition Reciprocating Engine,0.2,NS,1946-01-01,1976-01-01,,Decomissioned
+71,Newport C 5 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,30,S,1946-04-01,1976-04-01,,Decomissioned
+72,Hamilton 2,Dry Wood,Spark Ignition Reciprocating Engine,0.55,NS,1947-01-01,1977-01-01,,Decomissioned
+73,Newport C 6 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,30,S,1948-04-01,1978-04-01,,Decomissioned
+74,"Horsham 1,2",Diesel,Spark Ignition Reciprocating Engine,0.26,NS,1949-01-01,1979-01-01,,Decomissioned
+75,Hamilton 7,Dry Wood,Spark Ignition Reciprocating Engine,0.7,NS,1950-01-01,1980-01-01,,Decomissioned
+76,Horsham 4,Diesel,Spark Ignition Reciprocating Engine,0.4,NS,1950-01-01,1980-01-01,,Decomissioned
+77,Mildura 4,Brown Coal,Turbine - Steam Sub Critical,2.5,NS,1950-01-01,1980-01-01,,Decomissioned
+78,Newport C 7 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,30,S,1950-04-01,1981-04-01,,Decomissioned
+79,Hamilton 8,Dry Wood,Spark Ignition Reciprocating Engine,0.7,NS,1951-01-01,1981-01-01,,Decomissioned
+80,Horsham 3,Diesel,Spark Ignition Reciprocating Engine,0.22,NS,1951-01-01,1981-01-01,,Decomissioned
+81,"Shepparton 1,2,3",Diesel,Spark Ignition Reciprocating Engine,2.49,NS,1951-01-01,1981-01-01,,Decomissioned
+82,Newport A2 (25 cycle),Brown Coal,Turbine - Steam Sub Critical,30,S,1951-04-01,1981-04-01,,Decomissioned
+83,Horsham 7,Diesel,Spark Ignition Reciprocating Engine,0.56,NS,1952-01-01,1982-01-01,,Decomissioned
+84,"Murtoa 2,3,4,5",Diesel,Spark Ignition Reciprocating Engine,0.43,NS,1952-01-01,1982-01-01,,Decomissioned
+85,Richmond 2 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,38,S,1952-01-01,1982-01-01,,Decomissioned
+86,"Shepparton 4,5,6",Diesel,Spark Ignition Reciprocating Engine,2.49,NS,1952-01-01,1982-01-01,,Decomissioned
+87,"Warrnambool 1,2",Diesel,Spark Ignition Reciprocating Engine,2.49,NS,1952-01-01,1982-01-01,,Decomissioned
+88,"Ballarat B1, B2",Brown Coal,Turbine - Steam Sub Critical,10,NS,1953-01-01,1983-01-01,,Decomissioned
+89,Geelong B1,Brown Coal,Turbine - Steam Sub Critical,10,NS,1953-01-01,1983-01-01,,Decomissioned
+90,"Shepparton 7,8,9",Diesel,Spark Ignition Reciprocating Engine,5.5,NS,1953-01-01,1983-01-01,,Decomissioned
+91,Spencer St 11,Brown Coal,Turbine - Steam Sub Critical,30,S,1953-01-01,1982-01-01,,Decomissioned
+92,"Warrnambool 3,4,5,6",Diesel,Spark Ignition Reciprocating Engine,3.32,NS,1953-01-01,1983-01-01,,Decomissioned
+93,"Ballarat B3, B4",Brown Coal,Turbine - Steam Sub Critical,10,S,1954-01-01,1984-01-01,,Decomissioned
+94,Eildon Power Station 3-4,Water,Hydro - Gravity,32,S,1954-01-01,2046-01-01,1996-01-01,Upgrade
+95,Eildon Power Station 1-2 SECV,Water,Hydro - Gravity,149,S,1954-01-01,,1996-01-01,Upgrade
+96,"Geelong B2, B3",Brown Coal,Turbine - Steam Sub Critical,20,S,1954-01-01,1984-01-01,,Decomissioned
+97,"Redcliffs C1, C2",Brown Coal,Turbine - Steam Sub Critical,10,S,1954-01-01,1984-01-01,,Decomissioned
+98,Spencer St 10,Brown Coal,Turbine - Steam Sub Critical,7.5,S,1954-01-01,1982-01-01,,Decomissioned
+99,Yallourn C2 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,50,S,1954-05-05,1984-05-05,,Decomissioned
+101,Murtoa 1 ,Diesel,Spark Ignition Reciprocating Engine,0.16,NS,1955-01-01,1956-01-01,,Decomissioned
+102,West Kiewa,Water,Hydro - Dam,34,S,1955-01-01,,2057-01-01,In Service
+103,Yallourn C1 (AC 3 phase 50 cycle),Brown Coal,Turbine - Steam Sub Critical,50,S,1955-05-05,1985-05-05,,Decomissioned
+104,West Kiewa,Water,Hydro - Dam,57,S,1956-01-01,,2057-01-01,In Service
+105,Yallourn C3,Brown Coal,Turbine - Steam Sub Critical,6,NS,1956-05-05,1986-05-05,,Decomissioned
+106,Yallourn D2,Brown Coal,Turbine - Steam Sub Critical,25,S,1957-05-05,1987-05-05,,Decomissioned
+107,Hume Dam VIC,Water,Hydro - Dam,29,S,1957-05-10,2057-01-01,2057-01-01,In Service
+108,Morwell 1,Brown Coal,Turbine - Steam Sub Critical,20,S,1958-01-01,1988-01-01,,Decomissioned
+109,"Morwell 3,4",Brown Coal,Turbine - Steam Sub Critical,20,S,1958-01-01,1988-01-01,,Decomissioned
+110,Yallourn D1,Brown Coal,Turbine - Steam Sub Critical,25,S,1958-05-05,1988-05-05,,Decomissioned
+111,Morwell 2,Brown Coal,Turbine - Steam Sub Critical,10,S,1959-01-01,1989-01-01,,Decomissioned
+112,Spencer St 12,Brown Coal,Turbine - Steam Sub Critical,15,S,1959-01-01,1982-01-01,,Decomissioned
+113,Dartmouth,Water,Hydro - Gravity,158,S,1960-01-01,2041-01-01,2011-06-03,Upgrade
+114,McKay Creek Power Station,Water,Hydro - Gravity,150,S,1960-01-01,2041-01-01,2009-01-01,Upgrade
+115,Yallourn E2,Brown Coal,Turbine - Steam Sub Critical,60,S,1961-05-05,1989-05-05,,Decomissioned
+116,Morwell 5,Brown Coal,Turbine - Steam Sub Critical,60,S,1962-01-01,1992-01-01,,Decomissioned
+117,Yallourn E1,Brown Coal,Turbine - Steam Sub Critical,60,S,1962-05-05,1989-05-05,,Decomissioned
+118,Hazelwood 1 & 2,Brown Coal,Turbine - Steam Sub Critical,400,S,1964-01-01,2017-03-01,,Decomissioned
+119,Hazelwood 8,Brown Coal,Turbine - Steam Sub Critical,200,S,1964-01-01,2017-03-01,,Decomissioned
+120,Hazelwood 3,Brown Coal,Turbine - Steam Sub Critical,200,S,1966-01-01,2017-03-01,,Decomissioned
+121,Hazelwood 4,Brown Coal,Turbine - Steam Sub Critical,200,S,1967-01-01,2017-03-01,,Decomissioned
+122,Murray 1,Water,Hydro - Gravity,950,S,1967-01-01,,2070-01-01,In Service
+123,Hazelwood 5,Brown Coal,Turbine - Steam Sub Critical,200,S,1968-01-01,2017-03-01,,Decomissioned
+124,Angelsea,Brown Coal,Turbine - Steam Sub Critical,150,S,1969-01-01,2015-08-31,,Decomissioned
+125,Hazelwood 6,Brown Coal,Turbine - Steam Sub Critical,200,S,1969-01-01,2017-03-01,,Decomissioned
+126,Longford,Gas Pipeline,Turbine - OCGT,46.4,NS,1969-01-01,2024-01-01,2024-01-01,In Service
+127,Murray 2,Water,Hydro - Gravity,552,S,1969-01-01,2070-01-01,2070-01-01,In Service
+128,Hazelwood 7,Brown Coal,Turbine - Steam Sub Critical,200,S,1970-01-01,2017-03-01,,Decomissioned
+129,Jeeralang A,Gas Pipeline,Turbine - OCGT,220,S,1978-01-01,2017-07-01,2017-07-01,Upgrade
+130,Jeeralang B,Gas Pipeline,Turbine - OCGT,240,S,1979-01-01,2017-07-01,2017-07-01,Upgrade
+131,Newport,Gas Pipeline,Turbine - OCGT,500,S,1980-01-01,,2039-01-01,In Service
+132,Yallourn W,Brown Coal,Turbine - Steam Sub Critical,350,S,1982-01-01,,2029-01-01,In Service
+133,Yallourn W,Brown Coal,Turbine - Steam Sub Critical,350,S,1982-01-01,,2030-01-01,In Service
+134,Yallourn W,Brown Coal,Turbine - Steam Sub Critical,375,S,1982-01-01,,2031-01-01,In Service
+135,Yallourn W,Brown Coal,Turbine - Steam Sub Critical,375,S,1982-01-01,,2032-01-01,In Service
+136,Loy Yang A Power Station,Brown Coal,Turbine - Steam Sub Critical,560,S,1984-01-01,,2048-01-01,In Service
+137,Loy Yang A Power Station,Brown Coal,Turbine - Steam Sub Critical,530,S,1986-01-01,,2048-01-01,In Service
+138,Loy Yang A Power Station,Brown Coal,Turbine - Steam Sub Critical,560,S,1987-01-01,,2048-01-01,In Service
+139,Loy Yang A Power Station,Brown Coal,Turbine - Steam Sub Critical,560,S,1989-01-01,,2048-01-01,In Service
+148,Loy Yang B Power Station,Brown Coal,Turbine - Steam Sub Critical,500,S,1993-01-01,,2047-01-01,In Service
+149,Loy Yang B Power Station,Brown Coal,Turbine - Steam Sub Critical,500,S,1993-01-01,,2047-01-01,In Service
+150,Broadmeadows,Landfill Methane / Landfill Gas,Reciprocating Engine - Spark ignition,6.18,NS,1993-06-01,,2029-01-01,In Service
+151,Morwell Power Station Energy Brix,Brown Coal,Turbine - Steam Sub Critical,165,S,1993-06-15,1996-01-01,,Decomissioned
+156,Eildon Pondage Power Station (EPPS),Water,Hydro - Run of River,4.5,NS,1995-06-18,,2024-02-01,In Service
+157,Eildon,Water,Hydro - Dam,60,S,1996-01-01,,2057-01-01,In Service
+158,Eildon,Water,Hydro - Dam,7.5,NS,1996-01-01,,2057-01-01,In Service
+159,Eildon,Water,Hydro - Dam,60,S,1996-01-01,,2057-01-01,In Service
+160,Eildon,Water,Hydro - Dam,7.5,NS,1996-01-01,,2057-01-01,In Service
+161,Morwell Power Station,Brown Coal,Turbine - Steam Sub Critical,165,S,1996-01-01,2014-08-01,,Decomissioned
+163,Rubicon Mountain Streams,Water,Hydro - Dam,13.5,NS,1997-01-01,,2037-01-01,In Service

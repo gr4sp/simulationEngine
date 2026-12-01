@@ -108,16 +108,23 @@ def figure(s):
     import matplotlib.pyplot as plt
     yrs = s.index.values
     fig, ax = plt.subplots(3, 1, figsize=(7.5, 8.2), sharex=True, constrained_layout=True)
-    panels = [("tariff_real2019_ckwh", "Average tariff\n(real 2019 c/kWh)", "#c0392b"),
+    panels = [("tariff_real2019_ckwh", "Tariff, log scale\n(real 2019 c/kWh)", "#c0392b"),
               ("total_emissions_mt", "Total emissions\n(Mt CO$_2$-e)", "#7f4f24"),
               ("consumption_gwh", "Consumption\n(GWh)", "#1f5f8b")]
     for i, (a, (col, lab, colr)) in enumerate(zip(ax, panels)):
         a.axvspan(1929.5, 1933.5, color="0.85", lw=0, label="Great Depression (1930-1933)" if i == 0 else None)
         a.axvline(1927, color="0.3", ls="--", lw=1, label="Two-part tariff from 1927" if i == 0 else None)
-        a.plot(yrs, s[col].values, color=colr, lw=1.6, label=lab.replace("\n", " "))
+        if col == "tariff_real2019_ckwh":
+            a.fill_between(yrs, s.tariff_min_real2019_ckwh.values, s.tariff_max_real2019_ckwh.values, color=colr,
+                           alpha=0.15, lw=0, label="MIN to MAX of the year's tariffs")
+        a.plot(yrs, s[col].values, color=colr, lw=1.6,
+               label=lab.replace("\n", " ") + (" (AVG, model)" if col == "tariff_real2019_ckwh" else ""))
         a.set_ylabel(lab)
         a.grid(alpha=0.3, lw=0.5)
-        a.set_ylim(bottom=0)
+        if col == "tariff_real2019_ckwh":
+            a.set_yscale("log")  # the MIN-MAX band spans 5 to 1,600 c/kWh before 1956
+        else:
+            a.set_ylim(bottom=0)
         a.legend(loc="upper left" if col != "tariff_real2019_ckwh" else "upper right", fontsize=8, frameon=False)
     ax[-1].set_xlim(FIRST, LAST)
     ax[-1].set_xlabel("Year")
@@ -136,6 +143,8 @@ def decade_table(s):
             "years": f"{d.index.min()}-{d.index.max()} ({len(d)})",
             "consumption_kwh_per_household": d.consumption_kwh_per_household.mean(),
             "tariff_real2019_ckwh": d.tariff_real2019_ckwh.mean(),
+            "tariff_min_real2019_ckwh": d.tariff_min_real2019_ckwh.mean(),
+            "tariff_max_real2019_ckwh": d.tariff_max_real2019_ckwh.mean(),
             "total_emissions_mt": d.total_emissions_mt.mean(),
             "residential_emissions_mt": d.residential_emissions_mt.mean(),
             "households_january": d.households_january.mean(),
@@ -144,12 +153,13 @@ def decade_table(s):
         })
     t = pd.DataFrame(rows)
     t.to_csv(os.path.join(OUT, "mapping_table.csv"), index=False, float_format="%.4f")
-    md = ["| Decade | Years (count) | Consumption per household (kWh/yr) | Average tariff (real 2019 c/kWh) | "
+    md = ["| Decade | Years (count) | Consumption per household (kWh/yr) | Tariff AVG [MIN-MAX] (real 2019 c/kWh) | "
           "Total emissions (Mt CO2-e/yr) | Residential emissions (Mt CO2-e/yr) | Households (1 January, count) | "
           "Residential share (fraction, mean; range) |", "|---|---|---|---|---|---|---|---|"]
     for r in rows:
         md.append(f"| {r['decade']} | {r['years']} | {r['consumption_kwh_per_household']:,.0f} | "
-                  f"{r['tariff_real2019_ckwh']:.1f} | {r['total_emissions_mt']:.1f} | "
+                  f"{r['tariff_real2019_ckwh']:.1f} [{r['tariff_min_real2019_ckwh']:.1f}-"
+                  f"{r['tariff_max_real2019_ckwh']:.1f}] | {r['total_emissions_mt']:.1f} | "
                   f"{r['residential_emissions_mt']:.1f} | {r['households_january']:,.0f} | "
                   f"{r['residential_share']:.3f}; {r['residential_share_range']} |")
     return t, "\n".join(md)
@@ -170,6 +180,12 @@ def check_tariff(y):
             if len(act) == 0:
                 carry.append(day.date())
             rows.append({"year": yr, "month": mo, "active_rows": len(act),
+                         "min_ckwh": act.real.min() if len(act) else 0.0,
+                         "max_ckwh": act.real.max() if len(act) else 0.0,
+                         # rows dated up to 1 January 1966 are pre-decimal (decimal day 14 Feb 1966; columns "d/unit"):
+                         # AVG if their pence were turned into cents (1 d = 5/6 c, $1 = 120 d) before the price factor
+                         "pence_to_cents_ckwh": (act.real * np.where(act.date <= "1966-01-01", 200 / 240, 1.0)).mean()
+                         if len(act) else 0.0,
                          "row_dates": ";".join(sorted({str(d.date()) for d in act.date})),
                          "factor": act.factor.iloc[0] if len(act) else np.nan,
                          "recomputed_ckwh": val})
@@ -221,10 +237,14 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     m, y = load_run()
     s = yearly(m, y)
+    jan, carry, cpi, steps = check_tariff(y)
+    # MIN and MAX settings of endConsumerTariff (VIC.yaml policy, l.228; Arena.getEndConsumerTariff): same active rows
+    s["tariff_min_real2019_ckwh"] = jan.min_ckwh
+    s["tariff_max_real2019_ckwh"] = jan.max_ckwh
+    s["tariff_avg_pence_to_cents"] = jan.pence_to_cents_ckwh  # value for a decision, not the model
     s.to_csv(os.path.join(OUT, "yearly_series.csv"), float_format="%.6g")
     figure(s)
     t, tmd = decade_table(s)
-    jan, carry, cpi, steps = check_tariff(y)
     agg = check_aggregation(m, y)
     h, gap = check_imports()
 
@@ -252,7 +272,16 @@ def main():
           f"{cpi[pd.Timestamp('1967-01-01')]} (ratios {cpi[pd.Timestamp('1965-01-01')]/cpi[pd.Timestamp('1966-01-01')]:.3f}, "
           f"{cpi[pd.Timestamp('1966-01-01')]/cpi[pd.Timestamp('1967-01-01')]:.3f}). Year-to-year ratios outside "
           "0.97-1.12: " + ", ".join(f"{d.year} {v:.3f}" for d, v in big.items()) + ". None is at 1966.",
-          "", ""]
+          "- **Test against the cited source (RBA calculators, worked examples printed on their pages).** Decimal: "
+          "\"$10 in 1970 cost $58.71 in 1990\" (ratio 5.871); `cpi_conversion` 1970/1990 = "
+          f"{cpi[pd.Timestamp('1970-01-01')] / cpi[pd.Timestamp('1990-01-01')]:.3f}. Pre-decimal: \"£10 in 1955 cost "
+          "$174.14 in 1990\" (with £1 = $2 at the changeover, a price ratio of 8.707); `cpi_conversion` 1955/1990 = "
+          f"{cpi[pd.Timestamp('1955-01-01')] / cpi[pd.Timestamp('1990-01-01')]:.3f}. So the factor before 1966 is the "
+          "price ratio alone: it does not turn pence into cents (1 d = 5/6 c). Tariff rows dated up to 1 January 1966 "
+          "(columns \"d/unit\") therefore come out 240/200 = 1.2 times their value in real 2019 c/kWh.",
+          "- AVG with those rows turned into cents first (value for a decision, not the model): "
+          + ", ".join(f"{yr} {s.loc[yr, 'tariff_avg_pence_to_cents']:.1f} (model {s.loc[yr, 'tariff_real2019_ckwh']:.1f})"
+                      for yr in (1920, 1927, 1930, 1950, 1960, 1965, 1966)) + " c/kWh.", ""]
     L += ["## Point 3(c): aggregation", "", "Largest absolute difference over 1920-1998:", "",
           "| Check | Largest difference | Unit (as in the output header) |", "|---|---|---|"]
     units = {"cons_ph_year_minus_sum_months": "KWh per household", "ghg_ph_year_minus_sum_months": "tCO2-e per household",
