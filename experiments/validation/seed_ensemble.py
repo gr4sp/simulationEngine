@@ -8,6 +8,7 @@ reference seed (42) beside the median and the 5-95 % range over the seeds. Param
 
 Usage: python seed_ensemble.py OUT_DIR [N_SEEDS=100] [PARALLEL=10]   (build first: ./gradlew compileJava)
   OUT_DIR/run_s<seed>/csv/VIC/*.csv   each run's year and monthly summaries (the other outputs are deleted)
+  OUT_DIR/run_s<seed>/stdout.txt.gz   each run's console text, gzipped
   OUT_DIR/seed_statistics.csv         one row per seed and indicator: n, MAE, RMSE, Bias, NRMSE, NSE, r
   OUT_DIR/seed_summary.csv / .md      per indicator: seed 42, median, 5 % and 95 % over the seeds (md: main table
                                       NSE, Bias, RMSE; monthly generation by fuel; supplement MAE, NRMSE)
@@ -16,7 +17,7 @@ Usage: python seed_ensemble.py OUT_DIR [N_SEEDS=100] [PARALLEL=10]   (build firs
                                       tariff, GHGE (for the figures' spread)
 Runs already finished are not repeated, so the script can be restarted.
 """
-import concurrent.futures as cf, glob, os, shutil, subprocess, sys
+import concurrent.futures as cf, glob, gzip, os, shutil, subprocess, sys
 import numpy as np, pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,6 +47,12 @@ def run(out, seed, cls):
                            stderr=subprocess.STDOUT)
     for keep in ("plots", "logs", "simulationSettings"):
         shutil.rmtree(os.path.join(d, keep), ignore_errors=True)
+    # The console text is kept gzipped (R8, 30 Nov 2026): under the LCOE offer rule a warning (Generator.java:293-294)
+    # makes it about 300 MB a run. Nothing reads it back; the outputs are unchanged.
+    src = os.path.join(d, "stdout.txt")
+    with open(src, "rb") as f_in, gzip.open(src + ".gz", "wb") as f_out:
+        shutil.copyfileobj(f_in, f_out)
+    os.remove(src)
     return seed, f"exit {r.returncode}"
 
 
