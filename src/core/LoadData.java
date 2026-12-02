@@ -1181,9 +1181,30 @@ public class LoadData implements java.io.Serializable {
      * hydro_gwh, gas_ocgt_gwh, gas_steam_gwh) that replace those of generation_consumption_historic for the same months
      * (VIC: 1990-1998 rebuilt from the Australian Energy Statistics, scripts/data/consumption_aes_vic.py). Other
      * columns of those months are kept. Empty map when unset.
+     * Settings historicConsumptionTable (2 Dec 2026): the same rows from a database table (VIC: consumption_aes_vic,
+     * written by scripts/data/consumption_aes_vic.py --to-db); it takes precedence over historicConsumptionFile.
      */
     static java.util.Map<java.util.Date, double[]> historicConsumptionOverride(Gr4spSim data) {
         java.util.Map<java.util.Date, double[]> m = new java.util.HashMap<>();
+        String table = data.settings.getHistoricConsumptionTable();
+        if (table != null) {
+            if (!table.matches("[A-Za-z_][A-Za-z0-9_]*"))
+                throw new IllegalArgumentException("historicConsumptionTable is not a table name: " + table);
+            String sql = "SELECT date, total_consumption_gwh, browncoal_gwh, hydro_gwh, gas_ocgt_gwh, gas_steam_gwh FROM "
+                    + table + " ORDER BY date;";
+            try (Connection conn = DriverManager.getConnection(data.url);
+                 Statement stmt = conn.createStatement();
+                 ResultSet rs = stmt.executeQuery(sql)) {
+                while (rs.next()) {
+                    double[] v = new double[5];
+                    for (int i = 0; i < 5; i++) v[i] = rs.getDouble(i + 2);
+                    m.put(rs.getDate("date"), v);
+                }
+            } catch (SQLException e) {
+                throw new RuntimeException("Cannot read historicConsumptionTable " + table, e);
+            }
+            return m;
+        }
         String f = data.settings.getHistoricConsumptionFile();
         if (f == null) return m;
         try {

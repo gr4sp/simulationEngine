@@ -72,7 +72,9 @@ historicGasFuels: "gas"
 # R15 (2 Dec 2026), mapping mode: monthly rows that replace generation_consumption_historic's for the same months.
 # 1990-1998 rebuilt from the Australian Energy Statistics 2020 Table F (the table holds an Excel forecast for 1990-1997
 # and an unrecorded 1998): scripts/data/consumption_aes_vic.py. Unset: the database rows (v0.3.4)
-historicConsumptionFile: consumption_aes_VIC.csv
+# The rows are the database table consumption_aes_vic (written by the script with --to-db; not in the DB-2021-8-21
+# dump). With the 2021 dump, use the file instead: historicConsumptionFile: consumption_aes_VIC.csv (same rows).
+historicConsumptionTable: consumption_aes_vic
 # Solar adoption step 2 (14 Nov 2026, decision D3): household electricity use is the recorded residential grid
 # electricity (Australian Energy Statistics 2020, Table F3, FY1974-FY2019), then AEMO's residential grid demand forecast
 # for the consumption scenario (ISP/ESOO 2019), turned into calendar years, over the households. The residential share

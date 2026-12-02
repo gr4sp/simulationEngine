@@ -15,10 +15,12 @@ Method:
      sums to its target. July-December 1998 take their share of FY1999's target.
   3. Fuels. Hydro and gas (gas_ocgt_gwh, gas_steam_gwh) keep the table's values; brown coal = total - hydro - gas.
 
-Usage: python scripts/data/consumption_aes_vic.py [TABLE_CSV]
+Usage: python scripts/data/consumption_aes_vic.py [TABLE_CSV] [--to-db]
 TABLE_CSV is an export of generation_consumption_historic (date, total_consumption_gwh, browncoal_gwh, hydro_gwh,
 gas_steam_gwh, gas_ocgt_gwh, ...); without it the table is read from gr4spdb with psql (PG_BIN, default PostgreSQL 18).
-Writes simulationSettings/consumption_aes_VIC.csv.
+Writes simulationSettings/consumption_aes_VIC.csv (setting historicConsumptionFile) and
+scripts/data/consumption_aes_vic.sql (the table consumption_aes_vic, its comment and rows, to load into a database
+holding DB-2021-8-21). With --to-db the SQL is also run on gr4spdb (setting historicConsumptionTable).
 """
 import io
 import os
@@ -45,8 +47,32 @@ def table(path=None):
     return pd.read_csv(io.StringIO(r.stdout), parse_dates=["date"])
 
 
+TABLE = "consumption_aes_vic"
+COLS = ["date", "total_consumption_gwh", "browncoal_gwh", "hydro_gwh", "gas_ocgt_gwh", "gas_steam_gwh"]
+
+
+def sql_script(out, ratio):
+    comment = (f"Victorian monthly consumption 1990-1998 rebuilt from Australian Energy Statistics 2020 Table F (R15, "
+               f"2 Dec 2026; scripts/data/consumption_aes_vic.py). total = {ratio:.6f} (generation_consumption_historic "
+               f"/ AES total, mean FY{RATIO_FY[0]}-FY{RATIO_FY[1]}) x AES total (FY), shared by month with the mean "
+               f"shares of FY{SHAPE_FY[0]}-FY{SHAPE_FY[1]}; hydro and gas as in generation_consumption_historic; brown "
+               "coal = total - hydro - gas. GWh. Replaces those months of generation_consumption_historic in the model "
+               "(setting historicConsumptionTable).")
+    L = ["-- " + comment, "BEGIN;", f"DROP TABLE IF EXISTS {TABLE};",
+         f"CREATE TABLE {TABLE} (date date PRIMARY KEY, total_consumption_gwh double precision NOT NULL, "
+         "browncoal_gwh double precision NOT NULL, hydro_gwh double precision NOT NULL, "
+         "gas_ocgt_gwh double precision NOT NULL, gas_steam_gwh double precision NOT NULL);",
+         f"COMMENT ON TABLE {TABLE} IS '{comment}';", f"INSERT INTO {TABLE} ({', '.join(COLS)}) VALUES"]
+    vals = [f"('{r.date:%Y-%m-%d}', {r.total_consumption_gwh:.4f}, {r.browncoal_gwh:.4f}, {r.hydro_gwh:.4f}, "
+            f"{r.gas_ocgt_gwh:.4f}, {r.gas_steam_gwh:.4f})" for r in out.itertuples()]
+    L.append(",\n".join(vals) + ";")
+    L.append("COMMIT;")
+    return "\n".join(L) + "\n"
+
+
 def main():
-    g = table(sys.argv[1] if len(sys.argv) > 1 else None)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    g = table(args[0] if args else None)
     g["fy"] = g.date.dt.year + (g.date.dt.month >= 7)
     aes = pd.read_csv(os.path.join(SET, "residential_electricity_VIC.csv"), comment="#").set_index("fy").total_twh * 1000
     fy = g.groupby("fy").total_consumption_gwh.sum()
@@ -78,6 +104,14 @@ def main():
                 "generation_consumption_historic; brown coal = total - hydro - gas. GWh\n")
         out[["date", "total_consumption_gwh", "browncoal_gwh", "hydro_gwh", "gas_ocgt_gwh", "gas_steam_gwh"]].assign(
             date=out.date.dt.strftime("%Y-%m-%d")).to_csv(f, index=False, float_format="%.4f", lineterminator="\n")
+    out = out.assign(**{c: out[c].round(4) for c in COLS[1:]})  # the rows as written to the CSV
+    sql = os.path.join(REPO, "scripts", "data", "consumption_aes_vic.sql")
+    with open(sql, "w", encoding="utf8", newline="\n") as f:
+        f.write(sql_script(out, ratio))
+    if "--to-db" in sys.argv:
+        subprocess.run([os.path.join(PG_BIN, "psql"), "-U", "postgres", "-d", "gr4spdb", "-v", "ON_ERROR_STOP=1",
+                        "-q", "-f", sql], check=True)
+        print(f"loaded {len(out)} rows into gr4spdb.{TABLE}")
     y = out.groupby(out.date.dt.year).total_consumption_gwh.sum()
     print(f"ratio {ratio:.4f}; calendar-year totals (GWh): " + ", ".join(f"{k} {v:,.0f}" for k, v in y.items()))
 

@@ -263,6 +263,9 @@ public class Settings implements java.io.Serializable {
     //gas_steam_gwh) whose monthly rows replace those of generation_consumption_historic (VIC: 1990-1998 rebuilt from the
     //Australian Energy Statistics). Unset: the database rows
     public String historicConsumptionFile;
+    //R15 (2 Dec 2026): database table with the same columns (VIC: consumption_aes_vic, scripts/data/consumption_aes_vic.py
+    //--to-db); takes precedence over historicConsumptionFile. Unset: not used
+    public String historicConsumptionTable;
     //Solar adoption step 2 (14 Nov 2026): CSV in simulationSettings with the recorded residential grid electricity by
     //financial year (fy, residential_twh, ...: AES Table F3). With it, households' use is each calendar year's
     //residential electricity (AES to its last year, then the ISP's residential grid demand for the consumption scenario,
@@ -714,6 +717,7 @@ public class Settings implements java.io.Serializable {
 
     public boolean getWindOutsideRecord() { return windOutsideRecord; }
     public String getHistoricConsumptionFile() { return historicConsumptionFile; }
+    public String getHistoricConsumptionTable() { return historicConsumptionTable; }
 
     private transient java.util.regex.Pattern historicGasFuelsPattern;
 
