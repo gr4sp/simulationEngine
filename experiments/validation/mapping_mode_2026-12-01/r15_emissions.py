@@ -36,7 +36,11 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "r15")
 INP = os.path.join(OUT, "inputs")
-SET = os.path.join(HERE, "v0.3.4", "simulationSettings")
+SET = os.path.join(HERE, "v0.3.4", "simulationSettings")  # the run's copy (untracked)
+if not os.path.isdir(SET):
+    # a fresh clone: the repository's settings. generator_corrections.csv, generator_parameters_VIC.csv,
+    # network_losses_VIC.csv and the generators block of VIC.yaml are the same as the run's (checked 2 Dec 2026)
+    SET = os.path.abspath(os.path.join(HERE, os.pardir, os.pardir, os.pardir, "simulationSettings"))
 RUN = os.path.join(HERE, "v0.3.4", "csv", "VIC")
 PG_BIN = os.environ.get("PG_BIN", "C:/Program Files/PostgreSQL/18/bin")
 FIRST, LAST = 1920, 1998
