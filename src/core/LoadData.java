@@ -343,6 +343,10 @@ public class LoadData implements java.io.Serializable {
 
     // Select tariffs function
 
+    //R15: Australian decimal currency day, and cents per penny (1 d = 1/240 pound = 2/240 dollars = 5/6 c)
+    static final java.util.Date DECIMAL_DAY = java.sql.Date.valueOf("1966-02-14");
+    static final float PENCE_TO_CENTS = 5f / 6f;
+
     public static void
     selectTariffs(Gr4spSim data, String startDate, String endDate, String areaCode) {
 
@@ -424,6 +428,11 @@ public class LoadData implements java.io.Serializable {
 
                 //Get CPI conversion
                 float conversion_rate = data.getCpi_conversion().get(cStartDate);
+
+                //R15 (2 Dec 2026): rows dated before decimal currency day (14 February 1966) are in pence per unit
+                //(columns "(d/unit)"); 1 pound = 240 d = 2 dollars, so 1 d = 5/6 c. cpi_conversion is a price ratio
+                //(the RBA pre-decimal calculator's ratio without the pound-to-dollar step), so the unit is converted here
+                if (cStartDate.before(DECIMAL_DAY)) conversion_rate *= PENCE_TO_CENTS;
 
                 Contract contract = new Contract(
                         rs.getString("organisation_tariff_name"),
