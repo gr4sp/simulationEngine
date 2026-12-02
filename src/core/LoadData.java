@@ -1201,7 +1201,9 @@ public class LoadData implements java.io.Serializable {
                     m.put(rs.getDate("date"), v);
                 }
             } catch (SQLException e) {
-                throw new RuntimeException("Cannot read historicConsumptionTable " + table, e);
+                throw new RuntimeException("Cannot read historicConsumptionTable " + table + ". If the table is missing "
+                        + "(it is not in the DB-2021-8-21 dump), run: psql -U postgres -d gr4spdb -f "
+                        + "scripts/data/consumption_aes_vic.sql", e);
             }
             return m;
         }

@@ -34,6 +34,7 @@ CSV inputs, and keep DB-2021-8-21 as the frozen reference.
 | `cpi_conversion` | CPI conversion to 2019 dollars | 1901-2019 | Tariffs in constant dollars | Comment: historical CPI; RBA Aug 2019 forecasts for future years |
 | `historic_inflation` | Annual inflation | 1990-2019 | Inflation of base prices | rateinflation.com (secondary source; to replace with ABS 6401.0) |
 | `actors`, `arenas`, `spm`, `connectionpoint`, `networkassets`, `storage` | Model structure: owners, markets, SPM nesting, network assets and loss factors | - | Structure | Author-built; `actors` from the actor-actor relationship database; `networkassets` updated Nov 2019 |
+| `consumption_aes_vic` (R15, 2 Dec 2026; not in the DB-2021-8-21 dump: `scripts/data/consumption_aes_vic.sql`, applied by `setup.ps1`/`setup.sh`) | Monthly total consumption, brown coal, hydro and gas (GWh) that replace those months of `generation_consumption_historic` (setting `historicConsumptionTable`) | 1990-01 to 1998-12 | Mapping mode, 1990-1998 | DISER Australian Energy Statistics 2020, Table F (Victoria, total consumption by financial year) x 0.928 (table / AES, FY1974-FY1989), monthly shape of FY1980-FY1989; hydro and gas from `generation_consumption_historic`, brown coal the rest (`scripts/data/consumption_aes_vic.py`). Replaces the Excel forecast of 1990-1997 and the unrecorded 1998. The same rows are `simulationSettings/consumption_aes_VIC.csv` (`historicConsumptionFile`) |
 
 ## 2. CSV files (`simulationSettings/`)
 
