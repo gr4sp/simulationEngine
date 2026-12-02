@@ -176,11 +176,12 @@ up elsewhere. "Unknown" = not recorded in the repository.
 
 Answered under R14 point 1 (`release/database_2021-08-21/UPLOAD.md` section 1; Angela chose option ii, e38eb59).
 
-## Decisions for Angela
+## Decisions
 
-1. **Minimum charge in `average_dckwh`, 1982-1990** (point 3a): keep as mapped, or map the per-unit columns only
-   (a database curation rule; the model reads `average_dckwh`). AVG would fall by 3.1-10.7 c/kWh in those years.
-2. **Pull request** of `repair/r15-mapping` (bc910ed, dc9d8a0): waits for Angela.
+1. **Minimum charge in `average_dckwh`, 1982-1990** (point 3a): **kept as mapped** (Angela, 2 Dec 2026). The mapped
+   AVG of 1982-1990 includes a $/quarter minimum charge in 44 rows; with the per-unit columns only it would be
+   3.1-10.7 c/kWh lower. Recorded in `INPUTS.md` (`tariffshistoric`).
+2. **Release** of `repair/r15-mapping` with this folder (R17 point 5): prepared, pushed only on Angela's go.
 
 ## Files
 
