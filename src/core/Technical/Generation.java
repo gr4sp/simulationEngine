@@ -110,33 +110,58 @@ public class Generation implements java.io.Serializable {
         return filteredGens;
     }
 
+    //R15 (2 Dec 2026): units whose fuel name matches the pattern (find, case-insensitive), e.g. "gas" for every fuel
+    //name that contains gas ("Gas", "Gas Pipeline", "Landfill Methane / Landfill Gas")
+    public ArrayList<Generator> filterGens(ArrayList<Generator> gens, java.util.regex.Pattern fuelPattern) {
+        ArrayList<Generator> filteredGens = new ArrayList<Generator>();
 
-    public double CDEFuelType(int currentYear, ArrayList<Generator> activeGens, float MWh, String fuelType) {
-
-        ArrayList<Generator> filteredGens = filterGens(activeGens, fuelType);
-
-        //Get total capacity by Fuel Type (sumCapacity)
-        //Normalize it over the total capacity of the fuel type (1/sumCi) Ci per fuel type or power plant
-
-        double sumCapacity = 0;
-        for (Generator g : filteredGens)
-            sumCapacity += g.getMaxCapacity();
-
-        //Compute Emission Factor based on Capacity of all generators of a specific fuelType
-
-        double emissionFactor = 0;
-        for (Generator g : filteredGens) {
-
-            //Weighted by the percentage of fuel type to total generation of system (capacity factor). emissionIntensity index of a generator is in tCO2-e/MWh
-            // and depends on the emisisonFactor per technology and fueltype. This emission factor is in tCO2-e/MWh and is in the DB
-            emissionFactor += (g.getMaxCapacity() * g.getEmissionsFactor(currentYear)) / sumCapacity ;
-
+        for (Generator g : gens) {
+            if (fuelPattern.matcher(g.getFuelSourceDescriptor()).find())
+                filteredGens.add(g);
         }
+        return filteredGens;
+    }
+
+    /**
+     * Emissions (t CO2-e) of one SPM's share of a fuel's recorded generation.
+     * R15 (2 Dec 2026): the fuel's state-wide generation (MWh) is shared among the units of that fuel by nameplate
+     * capacity, over the units of the whole system (systemGens), and this SPM keeps the share of its own units
+     * (activeGens). Summed over the SPMs, each fuel's generation is counted once:
+     * sum over SPMs = MWh x sum_g(C_g x EF_g) / sum_g(C_g), g = every active unit of the fuel.
+     * Before R15 the capacities were summed over this SPM's units only, so every SPM holding a unit of the fuel took
+     * the whole of the fuel's generation (coal counted at SPM 9 and again at SPM 5).
+     */
+    public double CDEFuelType(int currentYear, ArrayList<Generator> activeGens, ArrayList<Generator> systemGens,
+                              float MWh, ArrayList<Generator> filteredGens, ArrayList<Generator> filteredSystemGens) {
+
+        //Total capacity of the fuel in the whole system
+        double sumCapacity = 0;
+        for (Generator g : filteredSystemGens)
+            sumCapacity += g.getMaxCapacity();
+        if (sumCapacity == 0) return 0;
+
+        //Capacity-weighted emission factor of this SPM's units of the fuel, over the fuel's system capacity
+        double emissionFactor = 0;
+        for (Generator g : filteredGens)
+            emissionFactor += (g.getMaxCapacity() * g.getEmissionsFactor(currentYear)) / sumCapacity;
+
         return emissionFactor * MWh;
     }
 
+    public double CDEFuelType(int currentYear, ArrayList<Generator> activeGens, ArrayList<Generator> systemGens,
+                              float MWh, String fuelType) {
+        return CDEFuelType(currentYear, activeGens, systemGens, MWh, filterGens(activeGens, fuelType),
+                filterGens(systemGens, fuelType));
+    }
 
-    public float computeGenEmissionIntensity(ArrayList<Generator> activeGens, Date today ) {
+
+    /**
+     * Emission intensity (t CO2-e/MWh of the month's total) of one SPM's share of the recorded generation, before the
+     * spot market. activeGens: units of this SPM; systemGens: units of the whole system (all SPMs); gasFuels: pattern
+     * of the fuel names that take the recorded gas generation (gas_ocgt_gwh, gas_steam_gwh).
+     */
+    public float computeGenEmissionIntensity(ArrayList<Generator> activeGens, ArrayList<Generator> systemGens,
+                                             java.util.regex.Pattern gasFuels, Date today) {
 
         Calendar c = Calendar.getInstance();
         c.setTime(today);
@@ -146,35 +171,45 @@ public class Generation implements java.io.Serializable {
         double emissionsNSW = 0.78; //Steam turbine - Black Coal, also OCGT - Distillate, CCGT - gas,Cogeneration - Natural gas
         double emissionsSA = 0.84; // Steam turbine - Black Coal, OCGT - Distillate, CCGT - gas, Steam turbine - Natural gas
 
-        //Find out the total Emission Factor of all fuel types combined. Using the
+        //Find out the total Emission Factor of all fuel types combined.
         float CDE = 0;
 
         if (solarRooftopPVGWh > 0.0)
-            CDE += CDEFuelType(currentYear, activeGens, solarRooftopPVGWh * 1000, "Solar");
+            CDE += CDEFuelType(currentYear, activeGens, systemGens, solarRooftopPVGWh * 1000, "Solar");
 
         if (solarUtilityGWh > 0.0)
-            CDE += CDEFuelType(currentYear, activeGens, solarUtilityGWh * 1000, "Solar");
+            CDE += CDEFuelType(currentYear, activeGens, systemGens, solarUtilityGWh * 1000, "Solar");
 
         if (windGWh > 0.0)
-            CDE += CDEFuelType(currentYear, activeGens, windGWh * 1000, "Wind");
+            CDE += CDEFuelType(currentYear, activeGens, systemGens, windGWh * 1000, "Wind");
         if (hydroGWh > 0.0)
-            CDE += CDEFuelType(currentYear, activeGens, hydroGWh * 1000, "Water");
+            CDE += CDEFuelType(currentYear, activeGens, systemGens, hydroGWh * 1000, "Water");
         if (batteryGWh > 0.0)
-            CDE += CDEFuelType(currentYear, activeGens, batteryGWh * 1000, "Battery");
+            CDE += CDEFuelType(currentYear, activeGens, systemGens, batteryGWh * 1000, "Battery");
+        //R15: the recorded gas generation goes to every unit whose fuel name matches gasFuels (settings
+        //historicGasFuels); before R15 the name had to be exactly "Gas", which no unit of 1969-1998 has ("Gas Pipeline")
+        ArrayList<Generator> gasGens = filterGens(activeGens, gasFuels);
+        ArrayList<Generator> gasSystemGens = filterGens(systemGens, gasFuels);
         if (gasOcgtGWh > 0.0)
-            CDE += CDEFuelType(currentYear, activeGens, gasOcgtGWh * 1000, "Gas");
+            CDE += CDEFuelType(currentYear, activeGens, systemGens, gasOcgtGWh * 1000, gasGens, gasSystemGens);
         if (gasSteamGWh > 0.0)
-            CDE += CDEFuelType(currentYear, activeGens, gasSteamGWh * 1000, "Gas");
+            CDE += CDEFuelType(currentYear, activeGens, systemGens, gasSteamGWh * 1000, gasGens, gasSystemGens);
         if (brownCoalGWh > 0.0)
-            CDE += CDEFuelType(currentYear, activeGens, brownCoalGWh * 1000, "Brown Coal");
+            CDE += CDEFuelType(currentYear, activeGens, systemGens, brownCoalGWh * 1000, "Brown Coal");
 
         //If no emissions are accounted, it's because we only use renewables onsite and we are not at an generation SPM
         if(CDE == 0.0) return (float)0.0;
 
-        if (importsGWh > 0.0)
-            CDE += ((emissionsNSW + emissionsSA) / 2) * importsGWh * 1000;
+        //R15: imports are shared among the SPMs by their share of the system's capacity, so they are counted once
+        if (importsGWh > 0.0) {
+            double capThis = 0, capSystem = 0;
+            for (Generator g : activeGens) capThis += g.getMaxCapacity();
+            for (Generator g : systemGens) capSystem += g.getMaxCapacity();
+            if (capSystem > 0)
+                CDE += ((emissionsNSW + emissionsSA) / 2) * importsGWh * 1000 * (capThis / capSystem);
+        }
 
-        //return emissions intensity in (M?)tCO2-e/MWh
+        //return emissions intensity in tCO2-e/MWh
         return CDE / (totalGWh * 1000);
     }
 }
