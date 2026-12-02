@@ -69,6 +69,10 @@ windOutsideRecord: true
 # / Landfill Gas); "^Gas( Pipeline)?$": natural and town gas only. Unset: "^Gas$" (v0.3.4: no unit of 1969-1998 matches,
 # so the recorded gas adds no emissions). Measured: experiments/validation/mapping_mode_2026-12-01/r15 (fixes)
 historicGasFuels: "gas"
+# R15 (2 Dec 2026), mapping mode: monthly rows that replace generation_consumption_historic's for the same months.
+# 1990-1998 rebuilt from the Australian Energy Statistics 2020 Table F (the table holds an Excel forecast for 1990-1997
+# and an unrecorded 1998): scripts/data/consumption_aes_vic.py. Unset: the database rows (v0.3.4)
+historicConsumptionFile: consumption_aes_VIC.csv
 # Solar adoption step 2 (14 Nov 2026, decision D3): household electricity use is the recorded residential grid
 # electricity (Australian Energy Statistics 2020, Table F3, FY1974-FY2019), then AEMO's residential grid demand forecast
 # for the consumption scenario (ISP/ESOO 2019), turned into calendar years, over the households. The residential share

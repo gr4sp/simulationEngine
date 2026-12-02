@@ -1176,6 +1176,34 @@ public class LoadData implements java.io.Serializable {
     }
 
 
+    /**
+     * R15 (2 Dec 2026), settings historicConsumptionFile: monthly rows (date, total_consumption_gwh, browncoal_gwh,
+     * hydro_gwh, gas_ocgt_gwh, gas_steam_gwh) that replace those of generation_consumption_historic for the same months
+     * (VIC: 1990-1998 rebuilt from the Australian Energy Statistics, scripts/data/consumption_aes_vic.py). Other
+     * columns of those months are kept. Empty map when unset.
+     */
+    static java.util.Map<java.util.Date, double[]> historicConsumptionOverride(Gr4spSim data) {
+        java.util.Map<java.util.Date, double[]> m = new java.util.HashMap<>();
+        String f = data.settings.getHistoricConsumptionFile();
+        if (f == null) return m;
+        try {
+            java.util.List<String> lines = java.nio.file.Files.readAllLines(java.nio.file.Paths.get("").toAbsolutePath()
+                    .normalize().resolve("simulationSettings").resolve(f));
+            boolean header = true;
+            for (String line : lines) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                if (header) { header = false; continue; }
+                String[] c = line.split(",");
+                double[] v = new double[5];
+                for (int i = 0; i < 5; i++) v[i] = Double.parseDouble(c[i + 1].trim());
+                m.put(java.sql.Date.valueOf(c[0].trim()), v);
+            }
+        } catch (java.io.IOException e) {
+            throw new RuntimeException("Cannot read historicConsumptionFile " + f, e);
+        }
+        return m;
+    }
+
     public static void
     selectConsumption(Gr4spSim data, String startDate, String startSpotDate, String endDate) {
 
@@ -1184,6 +1212,8 @@ public class LoadData implements java.io.Serializable {
         /**
          * Load historic Total Consumption per month up to start of Spot market
          * */
+
+        java.util.Map<java.util.Date, double[]> override = historicConsumptionOverride(data);
 
         String sql = "SELECT date, total_consumption_gwh, hydro_gwh, wind_gwh" +
                 " FROM  generation_consumption_historic WHERE " +
@@ -1204,6 +1234,13 @@ public class LoadData implements java.io.Serializable {
                 Double gwh = rs.getDouble("total_consumption_gwh");
                 Double renewable_gwh = rs.getDouble("hydro_gwh");
                 RECORD_WIND_GWH.put(d, rs.getDouble("wind_gwh"));
+
+                //R15: months replaced by historicConsumptionFile
+                double[] o = override.get(d);
+                if (o != null) {
+                    gwh = o[0];
+                    renewable_gwh = o[2];
+                }
 
                 //If monthly consumption doesn't exist, create it
                 if (!data.getMonthly_consumption_register().containsKey(d)) {
@@ -1565,6 +1602,8 @@ public class LoadData implements java.io.Serializable {
     public static void
     selectGenerationHistoricData(Gr4spSim data, String startDate, String endDate) {
 
+        java.util.Map<java.util.Date, double[]> override = historicConsumptionOverride(data);
+
         SimpleDateFormat stringToDate = new SimpleDateFormat("yyyy-MM-dd");
 
         /**
@@ -1599,6 +1638,18 @@ public class LoadData implements java.io.Serializable {
                         rs.getFloat("browncoal_gwh"), rs.getFloat("imports_dollargwh"), rs.getFloat("imports_gwh"), rs.getFloat("exports_dollargwh"),
                         rs.getFloat("exports_gwh")
                 );
+
+                //R15: months replaced by historicConsumptionFile (brown coal, hydro, gas; the total is recomputed)
+                double[] o = override.get(d);
+                if (o != null) {
+                    genData.brownCoalGWh = (float) o[1];
+                    genData.hydroGWh = (float) o[2];
+                    genData.gasOcgtGWh = (float) o[3];
+                    genData.gasSteamGWh = (float) o[4];
+                    genData.totalGWh = genData.exportsGWh + genData.brownCoalGWh + genData.gasSteamGWh
+                            + genData.gasOcgtGWh + genData.batteryGWh + genData.hydroGWh + genData.windGWh
+                            + genData.solarUtilityGWh + genData.solarRooftopPVGWh;
+                }
 
                 //If monthly gen datapoint doesn't exist, create it
                 if (!data.getMonthly_generation_register().containsKey(d)) {
