@@ -4,6 +4,7 @@ import com.opencsv.CSVWriter;
 import core.Relationships.Arena;
 import core.Social.EndUserUnit;
 import core.Social.Actor;
+import core.Technical.Generation;
 import core.Technical.Generator;
 import core.Technical.Spm;
 import org.jfree.chart.ChartUtilities;
@@ -851,10 +852,29 @@ public class SaveData implements Steppable, java.io.Serializable {
 
             }
             else{
-                Double totalgwh_historic = data.getTotal_monthly_consumption_register().get(currentDate) / 1000.0;
-                Double totalWater_historic = data.getMonthly_renewable_historic_register().get(currentDate);
-                systemProductionSeries.get(-4).add(floatDate, totalgwh_historic - totalWater_historic, false);
-                systemProductionSeries.get(-5).add(floatDate, totalWater_historic, false);
+                //R15 (2 Dec 2026): mapping mode writes the recorded generation by fuel in MWh, as simulation mode does
+                //(before: GWh, with coal = total consumption - hydro, so gas sat under coal). System GHG emissions
+                //(t CO2-e) are written too: each fuel's recorded generation x the capacity-weighted emission factor of
+                //all the fuel's active units (Generation.computeGenEmissionIntensity over the whole system), i.e. the
+                //sum over SPMs of the emissions index's generation terms, before network losses (before: not written, 0)
+                Generation genData = data.getMonthly_generation_register().get(currentDate);
+                //one item per month in each series (the writer reads coal, water and gas by month from the start)
+                systemProductionSeries.get(-4).add(floatDate, genData == null ? 0.0 : genData.brownCoalGWh * 1000.0, false);
+                systemProductionSeries.get(-5).add(floatDate, genData == null ? 0.0 : genData.hydroGWh * 1000.0, false);
+                systemProductionSeries.get(-7).add(floatDate,
+                        genData == null ? 0.0 : (genData.gasOcgtGWh + genData.gasSteamGWh) * 1000.0, false);
+                if (genData != null) {
+                    ArrayList<Generator> systemGens = new ArrayList<>();
+                    for (Vector<Generator> gens : data.gen_register.values())
+                        for (Generator g : gens)
+                            if (!g.getStart().after(currentDate) && g.getEnd().after(currentDate))
+                                systemGens.add(g);
+                    double tonnes = genData.computeGenEmissionIntensity(systemGens, systemGens,
+                            data.settings.getHistoricGasFuelsPattern(), currentDate) * genData.totalGWh * 1000.0;
+                    int emYear = data.getSimCalendar().get(Calendar.YEAR);
+                    systemEmissionsByYear.merge(emYear, tonnes, Double::sum);
+                    systemEmissionsByMonth.merge(new SimpleDateFormat("yyyy-MM").format(currentDate), tonnes, Double::sum);
+                }
             }
 
             for (int i = 0; i < data.consumptionActors.size(); i++) {
@@ -2084,6 +2104,8 @@ public class SaveData implements Steppable, java.io.Serializable {
                 XYDataItem naitem = (XYDataItem) naseries.getItems().get(t);
                 spcoalaggitem = (XYDataItem) spcoalaggseries.getItems().get(t );
                 spwateraggitem = (XYDataItem) spwateraggseries.getItems().get(t );
+                //R15: gas has items from the start (mapping mode writes recorded gas), like coal and water
+                spgasaggitem = (XYDataItem) spgasaggseries.getItems().get(t );
 
                 if (shifttimeseries <= t) {
                     if( (t - shifttimeseries) < spprimaggseries.getItems().size())
@@ -2097,7 +2119,6 @@ public class SaveData implements Steppable, java.io.Serializable {
 
                     sproofaggitem = (XYDataItem) sproofaggseries.getItems().get(t - shifttimeseries);
                     spwindaggitem = (XYDataItem) spwindaggseries.getItems().get(t - shifttimeseries);
-                    spgasaggitem = (XYDataItem) spgasaggseries.getItems().get(t - shifttimeseries);
                     spsolaggitem = (XYDataItem) spsolaggseries.getItems().get(t - shifttimeseries);
                     spbataggitem = (XYDataItem) spbataggseries.getItems().get(t - shifttimeseries);
 
@@ -2178,9 +2199,10 @@ public class SaveData implements Steppable, java.io.Serializable {
                 else{
                     MWhCoalSpotAgg = spcoalaggitem.getYValue();
                     MWhWaterSpotAgg = spwateraggitem.getYValue();
+                    MWhGasSpotAgg = spgasaggitem.getYValue();
 
                     MWhRenewable =  MWhWaterSpotAgg;
-                    MWhFossil = MWhCoalSpotAgg ;
+                    MWhFossil = MWhCoalSpotAgg + MWhGasSpotAgg;
                     percentageRenwewable = MWhRenewable / (MWhRenewable + MWhFossil);
                 }
 
