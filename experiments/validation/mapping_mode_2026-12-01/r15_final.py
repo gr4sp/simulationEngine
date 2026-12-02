@@ -1,8 +1,11 @@
 """R15 points 2-4 on the final run (2 Dec 2026): decade table and verification checks, fixes + AES.
 
-Final run: r15_fixes/gas_any_aes (branch repair/r15-mapping dc9d8a0: tariffs before 14 Feb 1966 x 5/6; each fuel's
-recorded generation counted once; recorded gas matched by historicGasFuels "gas"; 1990-1998 consumption from
-simulationSettings/consumption_aes_VIC.csv, AES 2020 Table F). Seed 1, 1920-01-01 to 2000-01-01; mapped years 1920-1998.
+Final run: r15_fixes/release (branch repair/r15-mapping 2afa817: tariffs before 14 Feb 1966 x 5/6; each fuel's
+recorded generation counted once; recorded gas matched by historicGasFuels "gas"; 1990-1998 consumption from the table
+consumption_aes_vic, AES 2020 Table F; mapping-mode production by fuel in MWh and System GHG Emissions written). Classes
+and settings: untracked copies r15_fixes/cls_release and r15_fixes/settings_release of 2afa817. Seed 1, 1920-01-01 to
+2000-01-01; mapped years 1920-1998. (Before 2 Dec evening the same checks ran on r15_fixes/gas_any_aes, dc9d8a0: the
+same values; r15_table_check.md and the output-format change only.)
 
 Verification in Angela's sense (REPO_REQUESTS R15): each check recomputes the method from the database tables and the
 settings files, not from the Java code, and reports the largest difference from the model output. No outside record.
@@ -30,7 +33,7 @@ import r15_fixes as fx  # noqa: E402  hand_k1(), FUELS, GAS_COLS
 import r15_mapping as rm  # noqa: E402  load_run(), yearly(), decade_table(), check_aggregation()
 
 warnings.filterwarnings("ignore", "This pattern is interpreted as a regular expression")
-RUN = os.path.join(HERE, "r15_fixes", "gas_any_aes")
+RUN = fx.run("release", "gas", cls="cls_release", settings="settings_release")
 INP = os.path.join(HERE, "r15", "inputs")
 OUT = os.path.join(HERE, "r15", "final")
 FIRST, LAST = rm.FIRST, rm.LAST
@@ -219,6 +222,17 @@ def main():
     agg = rm.check_aggregation(m, y)
     # consumption written by the model against the inputs it maps
     cons_diff = (d.model_total_gwh - d.total_consumption_gwh).abs()
+    # R17 point 4 (2afa817): production by fuel (MWh) and System GHG Emissions written in mapping mode
+    mi = m.set_index("date")
+    out_rows = {
+        "System Production Coal (MWh) - recorded brown coal x 1000": (mi[rm.C_COAL] - h.browncoal_gwh * 1000).abs(),
+        "System Production Water (MWh) - recorded hydro x 1000": (mi[rm.C_WATER] - h.hydro_gwh * 1000).abs(),
+        "System Production Gas (MWh) - recorded gas x 1000": (mi[rm.C_GAS] - h[list(fx.GAS_COLS)].sum(axis=1) * 1000).abs(),
+        "System GHG Emissions (t CO2-e) - generation emissions by hand": (
+            mi[rm.C_SYS] - d.set_index(pd.to_datetime(d.date)).generation_t).abs(),
+    }
+    sys_rel = ((mi[rm.C_SYS] - d.set_index(pd.to_datetime(d.date)).generation_t).abs() / mi[rm.C_SYS]).max()
+    sys_year = y[rm.C_SYS] / 1e6
 
     # imports and the fuel gap on the inputs the run maps
     fuels = list(em.FUELS)
@@ -230,9 +244,10 @@ def main():
                                                            mw=("nameplate_capacity_mw", "sum")).reset_index()
 
     L = [f"# R15 checks on the final run, {FIRST}-{LAST} (written by `r15_final.py`)", "",
-         "Run: `r15_fixes/gas_any_aes`, branch `repair/r15-mapping` dc9d8a0 (pence to cents before 14 Feb 1966; each "
-         "fuel counted once; `historicGasFuels: \"gas\"`; 1990-1998 consumption from `consumption_aes_VIC.csv`), seed 1. "
-         "Inputs: `r15/inputs/` (gr4spdb, DB-2021-8-21; 1990-1998 replaced from `consumption_aes_VIC.csv`).", "",
+         "Run: `r15_fixes/release`, branch `repair/r15-mapping` 2afa817 (pence to cents before 14 Feb 1966; each "
+         "fuel counted once; `historicGasFuels: \"gas\"`; 1990-1998 consumption from the table `consumption_aes_vic`; "
+         "mapping-mode production by fuel in MWh and `System GHG Emissions` written), seed 1. Inputs: `r15/inputs/` "
+         "(gr4spdb, DB-2021-8-21; 1990-1998 replaced from `consumption_aes_VIC.csv`, the same rows as the table).", "",
          "## Point 2: decade table", "",
          "Each decade value is the mean of the yearly values of the years shown (the 1990s stop at 1998). Yearly values: "
          "consumption per household and emissions are sums of the 12 months; the tariff is the year's value (the same in "
@@ -307,16 +322,25 @@ def main():
     for _, r in ef.iterrows():
         L.append(f"| {r.fuel_type} | {r.ef:g} | {r.ef_source} | {r.units} | {r.mw:,.1f} |")
     units = {"cons_ph_year_minus_sum_months": "KWh per household", "ghg_ph_year_minus_sum_months": "tCO2-e per household",
-             "coal_year_minus_sum_months": "GWh (no unit in header)", "water_year_minus_sum_months": "GWh (no unit in header)",
+             "coal_year_minus_sum_months": "MWh (no unit in header)", "water_year_minus_sum_months": "MWh (no unit in header)",
              "tariff_year_minus_mean_months": "c/KWh", "households_year_minus_january": "households",
              "households_year_minus_mean_months": "households",
-             "total_gwh_from_households_minus_written": "GWh, per month", "system_ghg_written": "tCO2-e (value written)"}
+             "total_gwh_from_households_minus_written": "GWh, per month",
+             "system_ghg_written": "tCO2-e (yearly value written; not a difference)"}
     L += ["", "## Point 3(c): aggregation", "", f"Largest absolute difference over {FIRST}-{LAST}:", "",
           "| Check | Largest difference | Unit (as in the output header) |", "|---|---|---|"]
     for col in agg.columns:
+        if col == "system_ghg_written":
+            continue
         L.append(f"| `{col}` | {agg[col].abs().max():.3g} | {units[col]} |")
-    L.append(f"| consumption written (System Production Coal + Water) minus the inputs mapped | {cons_diff.max():.3g} | "
+    L.append(f"| consumption written (System Production Coal + Water + Gas) minus the inputs mapped | {cons_diff.max():.3g} | "
              "GWh, per month |")
+    L += ["", "### Output columns of mapping mode (R17 point 4)", "",
+          "| Check, every month 1920-1998 | Largest absolute difference | Unit |", "|---|---|---|"]
+    for k, v in out_rows.items():
+        L.append(f"| {k} | {v.max():.3g} | {k.split('(')[1].split(')')[0]} |")
+    L += ["", f"`System GHG Emissions` written vs generation emissions by hand: relative {sys_rel:.1e}. Yearly values "
+          "(Mt CO2-e): " + ", ".join(f"{yr} {sys_year.loc[yr]:.2f}" for yr in (1920, 1930, 1960, 1990, 1998)) + "."]
     L += ["", "## Point 4: imports", "",
           f"- `imports_gwh` and `exports_gwh` of the inputs mapped, {FIRST}-{LAST}: sum {h.imports_gwh.sum():.1f} and "
           f"{h.exports_gwh.sum():.1f} GWh; months not 0: {(h.imports_gwh != 0).sum()} and {(h.exports_gwh != 0).sum()}. "

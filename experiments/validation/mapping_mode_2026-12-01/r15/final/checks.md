@@ -1,6 +1,6 @@
 # R15 checks on the final run, 1920-1998 (written by `r15_final.py`)
 
-Run: `r15_fixes/gas_any_aes`, branch `repair/r15-mapping` dc9d8a0 (pence to cents before 14 Feb 1966; each fuel counted once; `historicGasFuels: "gas"`; 1990-1998 consumption from `consumption_aes_VIC.csv`), seed 1. Inputs: `r15/inputs/` (gr4spdb, DB-2021-8-21; 1990-1998 replaced from `consumption_aes_VIC.csv`).
+Run: `r15_fixes/release`, branch `repair/r15-mapping` 2afa817 (pence to cents before 14 Feb 1966; each fuel counted once; `historicGasFuels: "gas"`; 1990-1998 consumption from the table `consumption_aes_vic`; mapping-mode production by fuel in MWh and `System GHG Emissions` written), seed 1. Inputs: `r15/inputs/` (gr4spdb, DB-2021-8-21; 1990-1998 replaced from `consumption_aes_VIC.csv`, the same rows as the table).
 
 ## Point 2: decade table
 
@@ -158,14 +158,24 @@ Largest absolute difference over 1920-1998:
 |---|---|---|
 | `cons_ph_year_minus_sum_months` | 9.09e-13 | KWh per household |
 | `ghg_ph_year_minus_sum_months` | 1.78e-15 | tCO2-e per household |
-| `coal_year_minus_sum_months` | 7.28e-12 | GWh (no unit in header) |
-| `water_year_minus_sum_months` | 2.27e-13 | GWh (no unit in header) |
+| `coal_year_minus_sum_months` | 0 | MWh (no unit in header) |
+| `water_year_minus_sum_months` | 0 | MWh (no unit in header) |
 | `tariff_year_minus_mean_months` | 0 | c/KWh |
 | `households_year_minus_january` | 0 | households |
 | `households_year_minus_mean_months` | 1.83e+04 | households |
-| `total_gwh_from_households_minus_written` | 0.000126 | GWh, per month |
-| `system_ghg_written` | 0 | tCO2-e (value written) |
-| consumption written (System Production Coal + Water) minus the inputs mapped | 4.55e-13 | GWh, per month |
+| `total_gwh_from_households_minus_written` | 0.000312 | GWh, per month |
+| consumption written (System Production Coal + Water + Gas) minus the inputs mapped | 0.000219 | GWh, per month |
+
+### Output columns of mapping mode (R17 point 4)
+
+| Check, every month 1920-1998 | Largest absolute difference | Unit |
+|---|---|---|
+| System Production Coal (MWh) - recorded brown coal x 1000 | 0.122 | MWh |
+| System Production Water (MWh) - recorded hydro x 1000 | 0.00378 | MWh |
+| System Production Gas (MWh) - recorded gas x 1000 | 0.00733 | MWh |
+| System GHG Emissions (t CO2-e) - generation emissions by hand | 0.648 | t CO2-e |
+
+`System GHG Emissions` written vs generation emissions by hand: relative 2.1e-07. Yearly values (Mt CO2-e): 1920 0.17, 1930 0.69, 1960 7.02, 1990 43.01, 1998 51.45.
 
 ## Point 4: imports
 

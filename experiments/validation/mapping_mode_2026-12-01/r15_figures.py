@@ -6,7 +6,9 @@ Runs compared (seed 1, 1920-01-01 to 2000-01-01; mapping mode to December 1998):
   fixes + AES   repair/r15-mapping dc9d8a0, the same plus historicConsumptionFile consumption_aes_VIC.csv: 1990-1998
                 rebuilt from AES 2020 Table F (scripts/data/consumption_aes_vic.py) (r15_fixes/gas_any_aes)
 
-Classes and settings of dc9d8a0 are the untracked copies r15_fixes/cls_aes and r15_fixes/settings_aes.
+Classes and settings of dc9d8a0 are the untracked copies r15_fixes/cls_aes and r15_fixes/settings_aes. Since
+2 Dec evening "fixes + AES" is the release run r15_fixes/release (2afa817, copies cls_release and settings_release):
+the same values, the table consumption_aes_vic instead of the file, production in MWh.
 Tariff MIN-MAX band: the rows active on 1 January (as r15_mapping.check_tariff), with rows dated before 14 February 1966
 turned from pence into cents (x 5/6), as the fixed model does.
 
@@ -51,7 +53,8 @@ def tariff_band():
 def series():
     dirs = {"v0.3.4": os.path.join(HERE, "v0.3.4"),
             "fixes": fx.run("gas_any", "gas"),
-            "fixes + AES": fx.run("gas_any_aes", "gas", cls="cls_aes", settings="settings_aes")}
+            # the release run (2afa817: the same values as gas_any_aes, dc9d8a0; production in MWh, r15_mapping.load_run)
+            "fixes + AES": fx.run("release", "gas", cls="cls_release", settings="settings_release")}
     S = {}
     for k, d in dirs.items():
         m, y = rm.load_run(os.path.join(d, "csv", "VIC"))
@@ -148,9 +151,11 @@ def main():
 
     L = ["# R15: before and after the AES rebuild of 1990-1998 (written by `r15_figures.py`)", "",
          "Runs: `v0.3.4` (before the R15 fixes); `fixes` = repair/r15-mapping bc910ed with historicGasFuels \"gas\" and "
-         "the database consumption; `fixes + AES` = dc9d8a0, the same with 1990-1998 consumption rebuilt from AES 2020 "
-         "Table F (`scripts/data/consumption_aes_vic.py`). Seed 1. Figures: `public_regime_fixed.png` (the R15 figure "
-         "from `fixes + AES`), `pre_post_aes.png` (1920-1998), `pre_post_aes_1985_1998.png`.", "",
+         "the database consumption; `fixes + AES` = the release run `r15_fixes/release` (2afa817), the same with "
+         "1990-1998 consumption rebuilt from AES 2020 Table F (table `consumption_aes_vic`, "
+         "`scripts/data/consumption_aes_vic.py`) and production written in MWh (float rounding of the MWh columns gives "
+         "differences of order 1e-3 GWh). Seed 1. Figures: `public_regime_fixed.png` (the R15 figure from "
+         "`fixes + AES`), `pre_post_aes.png` (1920-1998), `pre_post_aes_1985_1998.png`.", "",
          "## Checks", "",
          f"- `fixes + AES` vs `fixes`, 1920-1989, largest difference: "
          + "; ".join(f"`{k}` {v:.3g}" for k, v in same.items()) + ".",

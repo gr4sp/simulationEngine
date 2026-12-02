@@ -39,6 +39,7 @@ C_HH = "Number of Domestic Consumers (households)"
 C_COAL = "System Production Coal"
 C_WATER = "System Production Water"
 C_SYS = "System GHG Emissions (tCO2-e)"
+C_GAS = "System Production Gas"
 C_SHARE = "Residential Share of Consumption"
 
 QUERIES = {
@@ -63,6 +64,11 @@ def export_inputs():
         print("exported", name)
 
 
+def production_mwh(y):
+    """True for runs whose mapping-mode production columns are MWh by fuel (System GHG Emissions written)."""
+    return bool((y.loc[FIRST:LAST, C_SYS].abs() > 0).any())
+
+
 def load_run(run=RUN):
     m = pd.read_csv(os.path.join(run, "VICSimDataMonthlySummary_seed_1.csv"))
     y = pd.read_csv(os.path.join(run, "VICSimDataYearSummary_seed_1.csv"))
@@ -79,7 +85,14 @@ def load_run(run=RUN):
     m["tot_t"] = m.res_t / m.share
     m["res_mwh"] = m[C_CONS] / 1000.0 * m[C_HH]
     m["tot_gwh_from_res"] = m.res_mwh / m.share / 1000.0
-    m["tot_gwh"] = m[C_COAL] + m[C_WATER]  # mapping mode writes total consumption - hydro under Coal, hydro under Water (GWh)
+    if production_mwh(y):
+        # from repair/r15-mapping 2afa817: recorded coal, hydro and gas in MWh (System GHG Emissions written)
+        m["tot_gwh"] = (m[C_COAL] + m[C_WATER] + m[C_GAS]) / 1000.0
+        m["hydro_gwh"] = m[C_WATER] / 1000.0
+    else:
+        # up to v0.3.4 / dc9d8a0: total consumption - hydro under Coal, hydro under Water (GWh)
+        m["tot_gwh"] = m[C_COAL] + m[C_WATER]
+        m["hydro_gwh"] = m[C_WATER]
     m["intensity"] = m[C_GHG] / (m[C_CONS] / 1000.0)  # t CO2-e per MWh delivered to households
     return m, y
 
@@ -88,7 +101,7 @@ def yearly(m, y):
     g = m.groupby("year")
     s = pd.DataFrame({
         "consumption_gwh": g.tot_gwh.sum(),
-        "hydro_gwh": g[C_WATER].sum(),
+        "hydro_gwh": g.hydro_gwh.sum(),
         "tariff_real2019_ckwh": y[C_TAR],
         "total_emissions_mt": g.tot_t.sum() / 1e6,
         "residential_emissions_mt": g.res_t.sum() / 1e6,

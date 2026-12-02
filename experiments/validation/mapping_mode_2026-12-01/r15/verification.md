@@ -15,7 +15,8 @@ reported, not judged against outside sources.
 |---|---|---|---|
 | v0.3.4 | release v0.3.4 | as released | `v0.3.4/` |
 | fixes | `repair/r15-mapping` bc910ed | tariffs dated before 14 Feb 1966 x 5/6 (pence to cents); each fuel's recorded generation counted once; recorded gas matched to units by `historicGasFuels: "gas"` | `r15_fixes/gas_any/` |
-| **final** (fixes + AES) | `repair/r15-mapping` dc9d8a0 | the same, with 1990-1998 monthly consumption from `consumption_aes_VIC.csv` (AES 2020 Table F, `scripts/data/consumption_aes_vic.py`) | `r15_fixes/gas_any_aes/` |
+| fixes + AES | `repair/r15-mapping` dc9d8a0 | the same, with 1990-1998 monthly consumption from `consumption_aes_VIC.csv` (AES 2020 Table F, `scripts/data/consumption_aes_vic.py`) | `r15_fixes/gas_any_aes/` |
+| **final** (release) | `repair/r15-mapping` 2afa817 | the same values; the 1990-1998 rows read from the table `consumption_aes_vic` (2dad357; outputs identical, `table_check.md`); mapping mode writes production by fuel in MWh and `System GHG Emissions` (R17 point 4) | `r15_fixes/release/` |
 
 All runs: seed 1, 1920-01-01 to 2000-01-01; 1920-1998 are mapped (`startDateSpotMarket` 1999-01-01), 1999 is
 simulation mode. Database gr4spdb = DB-2021-8-21. Unless said otherwise the numbers below are from the **final** run
@@ -110,16 +111,25 @@ f6 = 1/[(1-l6)(1-l1)]; household emissions = household consumption x k1; total =
 |---|---|---|
 | yearly consumption per household minus the sum of 12 months | 9.1e-13 | KWh per household |
 | yearly emissions per household minus the sum of 12 months | 1.8e-15 | tCO2-e per household |
-| yearly `System Production Coal` / `Water` minus the sum of months | 7.3e-12 / 2.3e-13 | GWh (no unit in header) |
+| yearly `System Production Coal` / `Water` minus the sum of months | 0 / 0 | MWh (no unit in header) |
 | yearly tariff minus the mean of months | 0 | c/KWh |
 | yearly households minus the January count | 0 | households |
 | consumption per household x households / share minus the consumption written, per month | 1.3e-4 | GWh |
-| consumption written (Coal + Water) minus the inputs mapped, per month | 4.6e-13 | GWh |
-| `System GHG Emissions (tCO2-e)` written | 0 in every mapped year | tCO2-e |
+| consumption written (Coal + Water + Gas) minus the inputs mapped, per month | 2.2e-4 (float rounding) | GWh |
+| `System Production Coal`, `Water`, `Gas` minus recorded brown coal, hydro, gas x 1000, per month | 0.12, 0.004, 0.007 | MWh |
+| `System GHG Emissions` minus the generation emissions by hand, per month | 0.65 (relative 2.1e-7) | tCO2-e |
 
-So consumption per household = residential share x consumption / households. Units: in mapping mode `System Production
-Coal` and `Water` are GWh (total consumption minus hydro, and hydro); in simulation mode the same headers hold MWh.
-`System GHG Emissions` is not written in mapping mode, so total emissions are derived as above.
+So consumption per household = residential share x consumption / households.
+
+**Output defects found here, fixed in 2afa817 (R17 point 4).** Up to dc9d8a0, mapping mode wrote `System Production
+Coal` as total consumption minus hydro and `Water` as hydro, both in GWh, while simulation mode writes MWh under the
+same headers; recorded gas sat inside "Coal"; and `System GHG Emissions` was 0. From 2afa817 mapping mode writes the
+recorded brown coal, hydro and gas in MWh under `Coal`, `Water` and `Gas` (one unit throughout; headers unchanged, so
+existing readers keep working), and `System GHG Emissions` = each fuel's recorded generation x the capacity-weighted
+emission factor of all its active units, before network losses: the definition simulation mode uses (generation x
+emission factor, summed over units). Yearly values (Mt CO2-e): 1920 0.17, 1930 0.69, 1960 7.02, 1990 43.01, 1998 51.45.
+Total emissions in the figure and table stay consumption x k1 (with losses): 1.064-1.092 times the written value.
+Regression baseline: only 1998 `System Production Coal`, `Water`, `Gas` and `System GHG Emissions` change.
 
 ### (d) Against the thesis series
 

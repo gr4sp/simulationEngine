@@ -1,10 +1,10 @@
 # R15: before and after the AES rebuild of 1990-1998 (written by `r15_figures.py`)
 
-Runs: `v0.3.4` (before the R15 fixes); `fixes` = repair/r15-mapping bc910ed with historicGasFuels "gas" and the database consumption; `fixes + AES` = dc9d8a0, the same with 1990-1998 consumption rebuilt from AES 2020 Table F (`scripts/data/consumption_aes_vic.py`). Seed 1. Figures: `public_regime_fixed.png` (the R15 figure from `fixes + AES`), `pre_post_aes.png` (1920-1998), `pre_post_aes_1985_1998.png`.
+Runs: `v0.3.4` (before the R15 fixes); `fixes` = repair/r15-mapping bc910ed with historicGasFuels "gas" and the database consumption; `fixes + AES` = the release run `r15_fixes/release` (2afa817), the same with 1990-1998 consumption rebuilt from AES 2020 Table F (table `consumption_aes_vic`, `scripts/data/consumption_aes_vic.py`) and production written in MWh (float rounding of the MWh columns gives differences of order 1e-3 GWh). Seed 1. Figures: `public_regime_fixed.png` (the R15 figure from `fixes + AES`), `pre_post_aes.png` (1920-1998), `pre_post_aes_1985_1998.png`.
 
 ## Checks
 
-- `fixes + AES` vs `fixes`, 1920-1989, largest difference: `consumption_gwh` 0; `tariff_real2019_ckwh` 0; `total_emissions_mt` 0; `residential_emissions_mt` 0; `consumption_kwh_per_household` 0; `emissions_t_per_household` 0; `residential_share` 0; `intensity_t_per_mwh` 0.
+- `fixes + AES` vs `fixes`, 1920-1989, largest difference: `consumption_gwh` 0.000486; `tariff_real2019_ckwh` 0; `total_emissions_mt` 0; `residential_emissions_mt` 0; `consumption_kwh_per_household` 0; `emissions_t_per_household` 0; `residential_share` 0; `intensity_t_per_mwh` 2.31e-08.
 - Tariff band of the figure: AVG recomputed with pence turned into cents before 14 Feb 1966 vs the model, largest difference 3.10e-05 c/kWh.
 - 1999 input consumption (NEM record, spot market): 44,659 GWh.
 
