@@ -4,7 +4,7 @@ Checks, from committed files only:
   1. The ERSS table is reproduced by validation_statistics.py of tag v0.1-article (taken with `git show`) on the pinned
      run experiments/simulationData/VICSimData{Year,Monthly}Summary_bau19982051.csv.
   2. Whether the pinned run can be rebuilt: a rerun of tag v0.1-article (its code and simulationSettings, seed 1,
-     DB-2021-8-21 on the PG18 service), outputs in r19_comparison_2026-12-03/v01_rerun_s1/, compared cell by cell with
+     DB-2021-8-21 on the PG18 service), outputs in r19_comparison_2026-12-02/v01_rerun_s1/, compared cell by cell with
      the pinned run and with the other BAU outputs in simulationData (VICSimDataYearSummary_BAU.csv,
      VICSimDataYear_seed_1621753227017-BAU-1902-2051.csv).
 
@@ -12,7 +12,7 @@ Rerun (once, from a worktree of the tag): ./gradlew compileJava copyRuntimeLibs,
   java -Xmx3g -cp "build/classes/java/main;build/resources/main;build/runtime-libs/*" core.Gr4spSim -seed 1
 
 Usage: python experiments/validation/r19_original_run.py   (from the repository root; needs git and the tag)
-Writes experiments/validation/r19_comparison_2026-12-03/original_run.md.
+Writes experiments/validation/r19_comparison_2026-12-02/original_run.md.
 """
 import importlib.util
 import os
@@ -26,7 +26,7 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, os.pardir, os.pardir))
 DATA = os.path.join(REPO, "experiments", "simulationData")
-OUT = os.path.join(HERE, "r19_comparison_2026-12-03")
+OUT = os.path.join(HERE, "r19_comparison_2026-12-02")
 TAG = "v0.1-article"
 ERSS = {  # gr4spSuite.tex l.414-421: n, MAE, RMSE, MBE, NRMSE (%), NSE
     "Wholesale price (monthly)": (183, 24.89, 35.22, -7.43, 63.0, 0.15),
@@ -86,7 +86,7 @@ def main():
     L += ["", f"Every statistic as printed in the ERSS table: {'yes' if all_same else 'NO'}.", "",
           "## 2. Can the pinned run be rebuilt?", "",
           f"Rerun of tag `{TAG}` with its own `simulationSettings/` (seed 1, 1998-2051, DB-2021-8-21), outputs in "
-          "`r19_comparison_2026-12-03/v01_rerun_s1/`. Cells compared on the common columns and years (numeric; "
+          "`r19_comparison_2026-12-02/v01_rerun_s1/`. Cells compared on the common columns and years (numeric; "
           "difference > 1e-9 or present on one side only).", "",
           "| Pair | Years (count) | Columns (count) | Cells differing (count) | Largest difference, annual primary price "
           "($/MWh) | Largest difference, tariff (c/kWh) | Largest difference, renewable share (fraction) |",

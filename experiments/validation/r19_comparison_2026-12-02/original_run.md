@@ -16,7 +16,7 @@ Every statistic as printed in the ERSS table: yes.
 
 ## 2. Can the pinned run be rebuilt?
 
-Rerun of tag `v0.1-article` with its own `simulationSettings/` (seed 1, 1998-2051, DB-2021-8-21), outputs in `r19_comparison_2026-12-03/v01_rerun_s1/`. Cells compared on the common columns and years (numeric; difference > 1e-9 or present on one side only).
+Rerun of tag `v0.1-article` with its own `simulationSettings/` (seed 1, 1998-2051, DB-2021-8-21), outputs in `r19_comparison_2026-12-02/v01_rerun_s1/`. Cells compared on the common columns and years (numeric; difference > 1e-9 or present on one side only).
 
 | Pair | Years (count) | Columns (count) | Cells differing (count) | Largest difference, annual primary price ($/MWh) | Largest difference, tariff (c/kWh) | Largest difference, renewable share (fraction) |
 |---|---|---|---|---|---|---|

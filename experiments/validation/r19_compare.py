@@ -1,8 +1,8 @@
-"""R19 points 2-5 (Angela, 2 Dec 2026; option (a) chosen 3 Dec): the original model and v0.3.5 on the same bases.
+"""R19 points 2-5 (Angela, 2 Dec 2026; option (a) chosen 2 Dec): the original model and v0.3.5 on the same bases.
 
 Models
   original  the pinned run behind the ERSS table, experiments/simulationData/VICSimData{Year,Monthly}Summary_bau19982051.csv
-            (one run; its commit, settings and seed are not recorded: r19_comparison_2026-12-03/original_run.md)
+            (one run; its commit, settings and seed are not recorded: r19_comparison_2026-12-02/original_run.md)
   base      the v0.3.5 base case: ensemble_2026-11-28, seeds 1-100 (v0.3.4 runs, identical to v0.3.5 from January 1999,
             mapping_mode_2026-12-01/r15/sim_check.md). Their 1998 System GHG Emissions is 0 (mapping mode wrote none
             before v0.3.5), so the 1998-2018 emissions row takes the v0.3.5 mapping-mode value of 1998
@@ -30,7 +30,7 @@ Usage (from the repository root):
   python experiments/validation/r19_compare.py BASE_RUNS L1_RUNS L2_RUNS
     BASE_RUNS  folder holding ensemble_2026-11-28's run_s<seed>/ (run folders are not committed)
     L1_RUNS, L2_RUNS  folders holding r8_lcoe_2026-12-02/L1 and L2's run_s<seed>/
-Writes experiments/validation/r19_comparison_2026-12-03/r19_compare.md and r19_stats.csv.
+Writes experiments/validation/r19_comparison_2026-12-02/r19_compare.md and r19_stats.csv.
 """
 import importlib.util
 import os
@@ -47,7 +47,7 @@ sys.path.insert(0, HERE)
 import validation_statistics as vs  # noqa: E402
 from ensemble_text_numbers import boot_se  # noqa: E402
 
-OUT = os.path.join(HERE, "r19_comparison_2026-12-03")
+OUT = os.path.join(HERE, "r19_comparison_2026-12-02")
 DATA = os.path.join(REPO, "experiments", "simulationData")
 SEEDS = list(range(1, 101))
 METRICS = [("MAE", "MAE"), ("RMSE", "RMSE"), ("Bias", "MBE"), ("NRMSE", "NRMSE"), ("NSE", "NSE")]
@@ -188,7 +188,7 @@ def main():
 
     # check: the original on the ERSS basis = the ERSS table (original_run.md)
     L = ["# R19: the original model and v0.3.5 on the same bases (written by `r19_compare.py`)", "",
-         "Original = the pinned run behind the ERSS table (`simulationData/*_bau19982051.csv`; Angela, 3 Dec: option (a); "
+         "Original = the pinned run behind the ERSS table (`simulationData/*_bau19982051.csv`; Angela, 2 Dec: option (a); "
          "its commit, settings and seed are not recorded, see `original_run.md`). Base = v0.3.5 base case "
          "(`ensemble_2026-11-28`), L1 and L2 = the thesis offer rule on v0.3.5 (`r8_lcoe_2026-12-02`), seeds 1-100 each. "
          "Ensemble cells: median (5th to 95th percentile) [Monte Carlo SE of the median]; best seed = the highest NSE "

@@ -1,6 +1,6 @@
 """R19 point 5, second part: every input that differs between the original run and v0.3.5.
 
-The original's inputs are described by tag v0.1-article (Angela, 3 Dec: option (a); the pinned run's own settings are
+The original's inputs are described by tag v0.1-article (Angela, 2 Dec: option (a); the pinned run's own settings are
 not recorded, and the tag's rerun matches it over 1998-2019 within 0.08 $/MWh: original_run.md). Compared, from git:
   1. settings files read by v0.3.5 that v0.1-article does not have (simulationSettings/*.csv), each with its setting,
      what it holds and its source from INPUTS.md section 2;
@@ -11,7 +11,7 @@ Rules (offer rules, imports, outages, losses, tariffs) changed with the code; th
 INPUTS.md and are not repeated here.
 
 Usage: python experiments/validation/r19_inputs.py   (from the repository root)
-Writes experiments/validation/r19_comparison_2026-12-03/r19_inputs.md and r19_inputs_yaml.csv.
+Writes experiments/validation/r19_comparison_2026-12-02/r19_inputs.md and r19_inputs_yaml.csv.
 """
 import os
 import re
@@ -22,7 +22,7 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, os.pardir, os.pardir))
-OUT = os.path.join(HERE, "r19_comparison_2026-12-03")
+OUT = os.path.join(HERE, "r19_comparison_2026-12-02")
 TAG = "v0.1-article"
 
 

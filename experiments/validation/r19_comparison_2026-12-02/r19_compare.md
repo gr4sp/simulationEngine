@@ -1,6 +1,6 @@
 # R19: the original model and v0.3.5 on the same bases (written by `r19_compare.py`)
 
-Original = the pinned run behind the ERSS table (`simulationData/*_bau19982051.csv`; Angela, 3 Dec: option (a); its commit, settings and seed are not recorded, see `original_run.md`). Base = v0.3.5 base case (`ensemble_2026-11-28`), L1 and L2 = the thesis offer rule on v0.3.5 (`r8_lcoe_2026-12-02`), seeds 1-100 each. Ensemble cells: median (5th to 95th percentile) [Monte Carlo SE of the median]; best seed = the highest NSE of the 100 (what choosing one run by its fit would report). Bases: see the script's docstring. Units: price $/MWh, renewable share pp, tariff c/kWh, emissions Mt CO2-e, NRMSE % of the observed mean, NSE none.
+Original = the pinned run behind the ERSS table (`simulationData/*_bau19982051.csv`; Angela, 2 Dec: option (a); its commit, settings and seed are not recorded, see `original_run.md`). Base = v0.3.5 base case (`ensemble_2026-11-28`), L1 and L2 = the thesis offer rule on v0.3.5 (`r8_lcoe_2026-12-02`), seeds 1-100 each. Ensemble cells: median (5th to 95th percentile) [Monte Carlo SE of the median]; best seed = the highest NSE of the 100 (what choosing one run by its fit would report). Bases: see the script's docstring. Units: price $/MWh, renewable share pp, tariff c/kWh, emissions Mt CO2-e, NRMSE % of the observed mean, NSE none.
 
 ## ERSS basis (the ERSS table periods and comparators)
 
