@@ -22,6 +22,17 @@ Written by `experiments/validation/r8_lcoe.py` (`make`, `check`, `analyse`; see 
   `L1/stdout.txt.gz` and `L2/stdout.txt.gz` (294 MB and 29 MB unpacked) are kept on disk but not committed: they hold
   only the warning below.
 
+## Runs and results (R8 points 2-3, 2 Dec 2026)
+- `L1/`, `L2/`: `seed_ensemble.py` (seeds 1-100 and 42) and `seed_price_duration.py` outputs, in the layout of
+  `ensemble_2026-11-28/` (`seed_statistics.csv`, `seed_summary.md`, `seed_years.csv`, `seed_fuel_months.csv`,
+  `seed_price_duration.csv`, `seed_halfhour_years.csv`, `price_basis.md`, ...), and `tariff_wholesale_basis.py`.
+  Run folders (`run_s<seed>/`) and the copied classes are not committed.
+- `r8_results.md` (`../r8_results.py`): price statistics of the validation tables, mean price by year, price duration
+  curve, price setters, capacity factor by fuel, the tariff's wholesale term 2017-2019, offer feedback and the LCOE prices
+  offered in 1999, 2009, 2019; each a median (5-95 %) over seeds 1-100 with the Monte Carlo SE of the median, and
+  paired differences against the base case. CSVs `r8_results_*.csv`.
+- `r8_params.md` (`../r8_params.py`): one-seed check of `priceChangePercentage*`, `learningCurve`, `annualInflation`.
+
 ## How a unit's offer rule is chosen
 `Generator.offerPriceMWh` (Generator.java:332-347) takes the first branch that applies: arbitrage storage
 (`roundTripEfficiency` > 0); `srmcMWh` >= 0; `heatRateGJperMWh` > 0 (short-run cost); `storageOfferFactor` >= 0 with a
