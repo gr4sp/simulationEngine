@@ -35,6 +35,16 @@ Suggested caption: "GR4SP mapping mode (public regime), Victoria, 1920-1998: ave
 tariffs recorded each year, real 2019 c/kWh; band MIN-MAX), total emissions from recorded generation by fuel (Mt CO2-e)
 and consumption (GWh; 1990-1998 rebuilt from AES 2020 Table F)."
 
+**Article version (R18 point 3, 2 Dec 2026):** `public_regime_article.pdf/.png`, drawn by `r15_figures.py`
+(`article_figure`) from the same run and data: no title, tariff legend "AVG of the year's tariffs", y labels "Tariff
+(real 2019 c/kWh, log scale)", "Total emissions (Mt CO2-e)", "Consumption (GWh)", thousands separators on the
+consumption and tariff axes; Depression band, 1927 line and MIN-MAX band kept. The emissions and consumption panels
+hold one series each and have no legend. `public_regime_fixed` is kept for the record. **Total emissions include
+network losses:** the panel plots consumption x k1 (`r15_mapping.load_run`: residential emissions / residential share;
+point 3b below), where k1 carries the transmission and distribution loss factors. It is 1.064-1.092 times `System GHG
+Emissions` (recorded generation x emission factors, before losses). A caption could read "total emissions of the
+electricity consumed, including transmission and distribution losses (Mt CO2-e)".
+
 ## Point 2: decade table (final run)
 
 | Decade | Years (count) | Consumption per household (kWh/yr) | Tariff AVG [MIN-MAX] (real 2019 c/kWh) | Total emissions (Mt CO2-e/yr) | Residential emissions (Mt CO2-e/yr) | Households (1 January, count) | Residential share (fraction, mean; range) |

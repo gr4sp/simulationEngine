@@ -13,7 +13,8 @@ Tariff MIN-MAX band: the rows active on 1 January (as r15_mapping.check_tariff),
 turned from pence into cents (x 5/6), as the fixed model does.
 
 Usage: python experiments/validation/mapping_mode_2026-12-01/r15_figures.py
-Writes r15/public_regime_fixed.pdf/.png (the R15 figure from the fixes + AES run), r15/pre_post_aes.pdf/.png,
+Writes r15/public_regime_fixed.pdf/.png (the R15 figure from the fixes + AES run), r15/public_regime_article.pdf/.png
+(its article version, R18 point 3: no title, one-line y labels), r15/pre_post_aes.pdf/.png,
 r15/pre_post_aes_1985_1998.pdf/.png, r15/pre_post_aes.csv and r15/pre_post_aes.md.
 """
 import os
@@ -68,6 +69,47 @@ def plot_lines(ax, S, col, x0, x1):
         ax.plot(s.index.values, s[col].values, **STYLE[k])
 
 
+def article_figure(s, name="public_regime_article"):
+    """R18 point 3 (Angela, 2 Dec 2026): the article version of public_regime_fixed (same data and layout). No title
+    (the caption is in the article); the tariff line labelled "AVG of the year's tariffs"; one-line y labels with
+    units; thousands separators on consumption. Depression band, 1927 line and MIN-MAX band kept. The emissions and
+    consumption panels hold one series each, so they have no legend (the y label names it).
+    Total emissions = consumption x k1, with network losses (r15_mapping.load_run; r15/verification.md: 1.064-1.092
+    times System GHG Emissions, which is before losses)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter
+    yrs = s.index.values
+    thousands = FuncFormatter(lambda v, _: f"{v:,.0f}")
+    fig, ax = plt.subplots(3, 1, figsize=(7.5, 8.2), sharex=True, constrained_layout=True)
+    panels = [("tariff_real2019_ckwh", "Tariff (real 2019 c/kWh, log scale)", "#c0392b"),
+              ("total_emissions_mt", "Total emissions (Mt CO$_2$-e)", "#7f4f24"),
+              ("consumption_gwh", "Consumption (GWh)", "#1f5f8b")]
+    for i, (a, (col, lab, colr)) in enumerate(zip(ax, panels)):
+        a.axvspan(1929.5, 1933.5, color="0.85", lw=0, label="Great Depression (1930-1933)" if i == 0 else None)
+        a.axvline(1927, color="0.3", ls="--", lw=1, label="Two-part tariff from 1927" if i == 0 else None)
+        if i == 0:
+            a.fill_between(yrs, s.tariff_min_real2019_ckwh.values, s.tariff_max_real2019_ckwh.values, color=colr,
+                           alpha=0.15, lw=0, label="MIN to MAX of the year's tariffs")
+            a.plot(yrs, s[col].values, color=colr, lw=1.6, label="AVG of the year's tariffs")
+            a.set_yscale("log")  # the MIN-MAX band spans 5 to 1,600 c/kWh before 1956
+            a.yaxis.set_major_formatter(thousands)  # 10, 100, 1,000 instead of powers of ten
+            a.legend(loc="upper right", fontsize=8, frameon=False)
+        else:
+            a.plot(yrs, s[col].values, color=colr, lw=1.6)
+            a.set_ylim(bottom=0)
+        if col == "consumption_gwh":
+            a.yaxis.set_major_formatter(thousands)
+        a.set_ylabel(lab, fontsize=9)
+        a.grid(alpha=0.3, lw=0.5)
+    ax[-1].set_xlim(FIRST, LAST)
+    ax[-1].set_xlabel("Year")
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(OUT, f"{name}.{ext}"), dpi=200)
+    plt.close(fig)
+
+
 def main():
     import matplotlib
     matplotlib.use("Agg")
@@ -85,6 +127,8 @@ def main():
     rm.figure(post, name="public_regime_fixed",
               title=f"GR4SP, mapping mode (public regime), Victoria, {FIRST}-{LAST}: R15 fixes, 1990-1998 consumption "
                     "from AES")
+    # Figure 1, article version (R18 point 3): the same data, no title
+    article_figure(post)
 
     # generation_consumption_historic, 1999 (exported with psql: date, total_consumption_gwh, 1999-01-01 to 1999-12-01)
     nem1999 = pd.read_csv(os.path.join(INP, "generation_consumption_1999.csv")).total_consumption_gwh.sum()
