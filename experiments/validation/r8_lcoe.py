@@ -133,16 +133,38 @@ def load(d):
     return x
 
 
+def ensemble_name(ensemble):
+    """The ensemble's folder under experiments/validation (its run folders may sit in another checkout)."""
+    return "experiments/validation/" + os.path.basename(os.path.normpath(ensemble))
+
+
+def cells_from_1999(f, g):
+    """Cells compared and differing from January 1999 (first column = year or month), and rows before 1999 differing."""
+    a, b = pd.read_csv(f), pd.read_csv(g)
+    assert list(a.columns) == list(b.columns) and len(a) == len(b), (f, g)
+    k = a.columns[0]
+    yr = a[k].astype(int) if "Year" in k else pd.to_datetime(a[k]).dt.year
+    late = (yr >= 1999).values
+    diff = (~((a == b) | (a.isna() & b.isna()))).to_numpy()  # empty cells (NaN) on both sides count as equal
+    return int(late.sum()) * a.shape[1], int(diff[late].sum()), int(diff[~late].any(axis=1).sum())
+
+
 def analyse(root, seed, ensemble):
     c = os.path.join(root, f"check_s{seed}")
     L = [f"# R8 seed-{seed} check: offer rules of L1 and L2, and paired seeds (R11 point 4)\n",
          f"Written by `experiments/validation/r8_lcoe.py analyse {os.path.relpath(root, REPO)} {seed}`. Runs with "
          "`-Dgr4sp.offerRuleLog` (output only).\n", "## Base run against the ensemble\n",
-         f"| file | base identical to `{os.path.relpath(ensemble, REPO)}/run_s{seed}` (true/false) |", "|---|---|"]
+         f"| file | base identical to `{ensemble_name(ensemble)}/run_s{seed}` (true/false) | cells compared from "
+         "January 1999 (count) | cells differing from January 1999 (count) | rows before 1999 differing (count) |",
+         "|---|---|---|---|---|"]
     ref = os.path.join(ensemble, f"run_s{seed}", "csv", "VIC")
     for f in sorted(glob.glob(os.path.join(ref, "*.csv"))):
         g = os.path.join(c, "base", os.path.basename(f))
-        L.append(f"| {os.path.basename(f)} | {os.path.exists(g) and filecmp.cmp(f, g, shallow=False)} |")
+        same = os.path.exists(g) and filecmp.cmp(f, g, shallow=False)
+        n, nd, early = cells_from_1999(f, g)
+        L.append(f"| {os.path.basename(f)} | {same} | {n:,} | {nd} | {early} |")
+    L.append("\nv0.3.5 changed mapping mode only (R15), so rows before 1999 may differ "
+             "(`mapping_mode_2026-12-01/r15/sim_check.md`); simulation mode, from January 1999, must not.")
     X = {v: load(os.path.join(c, v)) for v in ("base", "L1", "L2")}
     periods = [("1999-2019", 1999, 2019), ("2020-2050 (VICfuture.yaml)", 2020, 9999), ("before 1999 (spin-up)", 0, 1998)]
     for v, x in X.items():
