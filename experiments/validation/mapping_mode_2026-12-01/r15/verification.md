@@ -176,6 +176,27 @@ up elsewhere. "Unknown" = not recorded in the repository.
 
 Answered under R14 point 1 (`release/database_2021-08-21/UPLOAD.md` section 1; Angela chose option ii, e38eb59).
 
+## Follow-ups (R17, 2 Dec 2026)
+
+- **Simulation mode unchanged** (`r15_sim_check.py` -> `sim_check.md`): the base case (start 1998) with the release
+  classes (2afa817), seeds 1-100, paired with `ensemble_2026-11-28`: 0 of 7,306,000 numeric cells differ from January
+  1999 (year summary, monthly summary, monthly prices). In 1998 (mapping mode) the consumption (AES rebuild: 42,193
+  instead of 40,036 GWh), the emissions that follow from it (per household 8.4332 instead of 8.3532 t CO2-e), the
+  residential share and the new output columns change; the 1998 tariff is identical (26.6760 c/kWh every month).
+- **Size of each fix** (`r15_fix_sizes.py` -> `fix_sizes.md`): one fix added at a time. Pence to cents changes only
+  the tariff (1920s -43.2 to 1960s -4.0 c/kWh); coal counted once only emissions (1920s -0.27 to 1970s -2.14, 1990s 0
+  Mt CO2-e/yr); gas matched only emissions (1970s +0.04, 1980s +0.74, 1990s +0.43); AES only the 1990s (consumption
+  -2,348 GWh/yr, emissions -3.20 Mt CO2-e/yr). The steps add up exactly.
+- **Emissions method after the fix** (`Generation.CDEFuelType`): each fuel's recorded generation is shared among all
+  its active units in the system by nameplate capacity and valued at each unit's emission factor; each SPM keeps its
+  own units' shares, so a fuel is counted once, and the sum over SPMs is the fuel's generation x the capacity-weighted
+  mean factor of all its units. The v0.3.4 per-SPM weight (the SPM's capacity over the capacity of it and the SPMs
+  below) is no longer used.
+- **Sources** (`INPUTS.md`, 24512c9; `domestic_consumers_check.md`): thesis sources recorded for `cpi_conversion`,
+  `domestic_consumers`, `tariffshistoric` and the pre-1999 rows of `generation_consumption_historic`.
+  `domestic_consumers` changes its yearly addition every year to 1961 and is a straight line between census years
+  from 1961 (1961-1991, 1991-2006, 2006-2011-2016); 0.374-0.379 of the medium population forecast in 2019-2021.
+
 ## Decisions
 
 1. **Minimum charge in `average_dckwh`, 1982-1990** (point 3a): **kept as mapped** (Angela, 2 Dec 2026). The mapped
