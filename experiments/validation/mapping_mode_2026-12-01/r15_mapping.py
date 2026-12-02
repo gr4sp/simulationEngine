@@ -62,9 +62,9 @@ def export_inputs():
         print("exported", name)
 
 
-def load_run():
-    m = pd.read_csv(os.path.join(RUN, "VICSimDataMonthlySummary_seed_1.csv"))
-    y = pd.read_csv(os.path.join(RUN, "VICSimDataYearSummary_seed_1.csv"))
+def load_run(run=RUN):
+    m = pd.read_csv(os.path.join(run, "VICSimDataMonthlySummary_seed_1.csv"))
+    y = pd.read_csv(os.path.join(run, "VICSimDataYearSummary_seed_1.csv"))
     m["date"] = pd.to_datetime(m["Time (Month)"])
     m["year"] = m.date.dt.year
     y = y.copy()
@@ -102,7 +102,7 @@ def yearly(m, y):
     return s
 
 
-def figure(s):
+def figure(s, name="public_regime", title=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -128,9 +128,9 @@ def figure(s):
         a.legend(loc="upper left" if col != "tariff_real2019_ckwh" else "upper right", fontsize=8, frameon=False)
     ax[-1].set_xlim(FIRST, LAST)
     ax[-1].set_xlabel("Year")
-    fig.suptitle(f"GR4SP v0.3.4, mapping mode (public regime), Victoria, {FIRST}-{LAST}", fontsize=10)
+    fig.suptitle(title or f"GR4SP v0.3.4, mapping mode (public regime), Victoria, {FIRST}-{LAST}", fontsize=10)
     for ext in ("pdf", "png"):
-        fig.savefig(os.path.join(OUT, f"public_regime.{ext}"), dpi=200)
+        fig.savefig(os.path.join(OUT, f"{name}.{ext}"), dpi=200)
     plt.close(fig)
 
 

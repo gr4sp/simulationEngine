@@ -49,7 +49,7 @@ FUELS = {k: v for k, v in em.FUELS.items() if not k.startswith("gas")}
 GAS_COLS = ("gas_steam_gwh", "gas_ocgt_gwh")
 
 
-def run(case, pattern, seed=1):
+def run(case, pattern, seed=1, cls="cls", settings="settings"):
     d = os.path.join(FIX, case)
     if glob.glob(os.path.join(d, "csv", "VIC", "VICSimDataYearSummary_seed_*.csv")):
         return d
@@ -57,14 +57,14 @@ def run(case, pattern, seed=1):
     for sub in ("csv", "plots", "logs"):
         os.makedirs(os.path.join(d, sub))
     st = os.path.join(d, "simulationSettings")
-    shutil.copytree(os.path.join(FIX, "settings"), st)
+    shutil.copytree(os.path.join(FIX, settings), st)
     y = open(os.path.join(st, "VIC.yaml"), encoding="utf8").read()
     y, n1 = re.subn(r"(?m)^(\s*startDate:)\s*\S+", rf"\g<1> {START}", y, count=1)
     y, n2 = re.subn(r"(?m)^(\s*endDate:)\s*\S+", rf"\g<1> {END}", y, count=1)
     y, n3 = re.subn(r'(?m)^historicGasFuels:.*$', f'historicGasFuels: "{pattern}"', y, count=1)
     assert n1 == n2 == n3 == 1
     open(os.path.join(st, "VIC.yaml"), "w", encoding="utf8").write(y)
-    cp = f"{os.path.join(FIX, 'cls')};{REPO}/build/resources/main;{REPO}/build/runtime-libs/*"
+    cp = f"{os.path.join(FIX, cls)};{REPO}/build/resources/main;{REPO}/build/runtime-libs/*"
     with open(os.path.join(d, "stdout.txt"), "w") as log:
         subprocess.run(["java", "-Xmx3g", "-cp", cp, "core.Gr4spSim", "-seed", str(seed)], cwd=d, stdout=log,
                        stderr=subprocess.STDOUT, check=True)
