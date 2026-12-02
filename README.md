@@ -168,6 +168,16 @@ Each new terminal session, re-activate the environment with `conda activate gr4s
 
 EMA Workbench itself does not need installing — it is vendored in `experiments/EMAworkbench/` and imported from there.
 
+The energy-vulnerability assessment also needs **seaborn** and **plotly**: the notebook
+`experiments/notebookGr4sp/gr4sp_energy_vulnerability_IMAP.ipynb` imports seaborn, and the vendored
+`ema_workbench.analysis` it imports loads both (`plotting_util.py`, `prim.py`). `experiments/energyVulnerability/ev_headline.py`
+runs the notebook's cells, so it needs them too. `ev_figure.py` and `ev_heatmap_figure.py` need only numpy, pandas and
+matplotlib. Install the notebook requirements (they include seaborn, plotly and scikit-learn):
+
+```powershell
+pip install -r experiments/notebookGr4sp/requirements.txt
+```
+
 Scenarios are defined in `experiments/scenarios.yaml`, which holds the uncertainties, constants, and run settings for each one. Run a scenario by name from the `experiments/` folder:
 
 ```bash
