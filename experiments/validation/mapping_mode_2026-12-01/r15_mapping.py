@@ -44,6 +44,7 @@ C_SHARE = "Residential Share of Consumption"
 QUERIES = {
     "tariffshistoric.csv": "SELECT id, date, organisation_tariff_name, average_dckwh FROM tariffshistoric "
                            "WHERE date <= '1999-12-31' ORDER BY date, id",
+    "tariffshistoric_all_columns.csv": "SELECT * FROM tariffshistoric WHERE date <= '1999-12-31' ORDER BY date, id",
     "cpi_conversion.csv": "SELECT date, conversion_variable FROM cpi_conversion ORDER BY date",
     "generation_consumption_historic.csv":
         "SELECT date, total_consumption_gwh, browncoal_gwh, hydro_gwh, gas_steam_gwh, gas_ocgt_gwh, wind_gwh, "
