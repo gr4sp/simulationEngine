@@ -6,7 +6,8 @@ log of `experiment/r8-lcoe` (`9e1e5e0`, Java) is not included, so R17's paired c
 Database DB-2026-12-02. Paired with `experiments/validation/ensemble_2026-11-28/` (seeds 1-100): v0.3.4 runs, identical
 to the v0.3.5 base case from January 1999 (`mapping_mode_2026-12-01/r15/sim_check.md`; seed 1 again in `check_s1/`).
 
-`../r8_lcoe_2026-11-30/` is the same check on v0.3.4 settings (30 Nov), kept for the record. Here the settings are
+The same check on v0.3.4 settings (30 Nov, folder `r8_lcoe_2026-11-30/`) is in the history only: commit `4f14c3c` on
+`experiment/r8-lcoe`, `7270161` on this branch, removed from the release tree to keep the archive small. Here the settings are
 rebuilt from the v0.3.5 `simulationSettings/` (which adds `historicConsumptionTable` and `historicGasFuels` to
 `VIC.yaml`, R15): the same keys and values are removed; only their `VIC.yaml` line numbers moved (+11).
 
@@ -87,7 +88,7 @@ Kept on purpose, in both variants:
   water value.
 
 ## Seed-1 check (`check_s1/r8_check.md`)
-Every offer-rule count and paired-seed result below is the same as on v0.3.4 (`../r8_lcoe_2026-11-30/check_s1/r8_check.md`;
+Every offer-rule count and paired-seed result below is the same as on v0.3.4 (`r8_lcoe_2026-11-30/check_s1/r8_check.md` in commit `4f14c3c`;
 the two files differ only in the base-run section).
 
 Market units, 1999-2019, half-hours offered under each rule:

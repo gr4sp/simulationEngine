@@ -240,7 +240,7 @@ results move:
 
 The model pins its timezone to `Australia/Melbourne` (`Gr4spSim.TIMEZONE`), so results do not depend on your machine's regional settings. You do not need to change your system clock or locale to reproduce the article from anywhere in the world.
 
-### What regenerates what: the methods article's validation (release `v0.3.4`)
+### What regenerates what: the methods article's validation (release `v0.3.5`)
 
 The methods article (in preparation) reports the base case over 100 random seeds (seeds 1-100): the median and the 5-95 % range of
 each validation statistic. The results of `v0.3.4` (R10 fixes 1 and 2: `windOutsideRecord`, `minCapMarketGen` 0 for
