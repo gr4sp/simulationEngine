@@ -1,0 +1,191 @@
+"""R15 figures before and after the AES rebuild of 1990-1998 (2 Dec 2026).
+
+Runs compared (seed 1, 1920-01-01 to 2000-01-01; mapping mode to December 1998):
+  v0.3.4        the v0.3.4 run (v0.3.4/), before the R15 fixes
+  fixes         repair/r15-mapping bc910ed, historicGasFuels "gas", database consumption (r15_fixes/gas_any)
+  fixes + AES   repair/r15-mapping dc9d8a0, the same plus historicConsumptionFile consumption_aes_VIC.csv: 1990-1998
+                rebuilt from AES 2020 Table F (scripts/data/consumption_aes_vic.py) (r15_fixes/gas_any_aes)
+
+Classes and settings of dc9d8a0 are the untracked copies r15_fixes/cls_aes and r15_fixes/settings_aes. Since
+2 Dec evening "fixes + AES" is the release run r15_fixes/release (2afa817, copies cls_release and settings_release):
+the same values, the table consumption_aes_vic instead of the file, production in MWh.
+Tariff MIN-MAX band: the rows active on 1 January (as r15_mapping.check_tariff), with rows dated before 14 February 1966
+turned from pence into cents (x 5/6), as the fixed model does.
+
+Usage: python experiments/validation/mapping_mode_2026-12-01/r15_figures.py
+Writes r15/public_regime_fixed.pdf/.png (the R15 figure from the fixes + AES run), r15/pre_post_aes.pdf/.png,
+r15/pre_post_aes_1985_1998.pdf/.png, r15/pre_post_aes.csv and r15/pre_post_aes.md.
+"""
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import r15_fixes as fx  # noqa: E402
+import r15_mapping as rm  # noqa: E402
+
+OUT = os.path.join(HERE, "r15")
+INP = os.path.join(OUT, "inputs")
+FIRST, LAST = rm.FIRST, rm.LAST
+DECIMAL_DAY = pd.Timestamp("1966-02-14")
+# reference categorical palette (dataviz references/palette.md, light), slots 1-2 in fixed order; v0.3.4 in grey
+STYLE = {"v0.3.4": dict(color="#8a8a8a", ls="--", lw=1.2, label="v0.3.4 (before the R15 fixes)"),
+         "fixes": dict(color="#2a78d6", ls="-", lw=1.6, label="R15 fixes, database consumption"),
+         "fixes + AES": dict(color="#eb6834", ls="-", lw=1.6, label="R15 fixes, 1990-1998 from AES")}
+
+
+def tariff_band():
+    t = pd.read_csv(os.path.join(INP, "tariffshistoric.csv"), parse_dates=["date"])
+    cpi = pd.read_csv(os.path.join(INP, "cpi_conversion.csv"), parse_dates=["date"]).set_index("date").conversion_variable
+    t = t[t.date >= "1901-01-01"].copy()
+    t["real"] = t.average_dckwh * t.date.map(cpi) * np.where(t.date < DECIMAL_DAY, 5 / 6, 1.0)
+    rows = []
+    for yr in range(FIRST, LAST + 1):
+        day = pd.Timestamp(yr, 1, 1)
+        act = t[(t.date <= day) & (t.date + pd.DateOffset(years=1) > day)]
+        rows.append({"year": yr, "min": act.real.min(), "max": act.real.max(), "avg": act.real.mean()})
+    return pd.DataFrame(rows).set_index("year")
+
+
+def series():
+    dirs = {"v0.3.4": os.path.join(HERE, "v0.3.4"),
+            "fixes": fx.run("gas_any", "gas"),
+            # the release run (2afa817: the same values as gas_any_aes, dc9d8a0; production in MWh, r15_mapping.load_run)
+            "fixes + AES": fx.run("release", "gas", cls="cls_release", settings="settings_release")}
+    S = {}
+    for k, d in dirs.items():
+        m, y = rm.load_run(os.path.join(d, "csv", "VIC"))
+        S[k] = rm.yearly(m, y)
+    return S
+
+
+def plot_lines(ax, S, col, x0, x1):
+    for k, s in S.items():
+        s = s.loc[x0:x1]
+        ax.plot(s.index.values, s[col].values, **STYLE[k])
+
+
+def main():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    S = series()
+    band = tariff_band()
+    post = S["fixes + AES"].copy()
+    post["tariff_min_real2019_ckwh"] = band["min"]
+    post["tariff_max_real2019_ckwh"] = band["max"]
+    tar_diff = (post.tariff_real2019_ckwh - band["avg"]).abs().max()
+
+    # Figure 1: the R15 public-regime figure from the final run
+    rm.OUT, out0 = OUT, rm.OUT
+    rm.figure(post, name="public_regime_fixed",
+              title=f"GR4SP, mapping mode (public regime), Victoria, {FIRST}-{LAST}: R15 fixes, 1990-1998 consumption "
+                    "from AES")
+
+    # generation_consumption_historic, 1999 (exported with psql: date, total_consumption_gwh, 1999-01-01 to 1999-12-01)
+    nem1999 = pd.read_csv(os.path.join(INP, "generation_consumption_1999.csv")).total_consumption_gwh.sum()
+
+    # Figure 2: before and after, 1920-1998
+    panels = [("tariff_real2019_ckwh", "Tariff AVG, log scale\n(real 2019 c/kWh)"),
+              ("total_emissions_mt", "Total emissions\n(Mt CO$_2$-e)"),
+              ("consumption_gwh", "Consumption\n(GWh)"),
+              ("intensity_t_per_mwh", "Emission intensity\n(t CO$_2$-e/MWh)")]
+    fig, ax = plt.subplots(len(panels), 1, figsize=(7.5, 9.6), sharex=True, constrained_layout=True)
+    for a, (col, lab) in zip(ax, panels):
+        plot_lines(a, S, col, FIRST, LAST)
+        a.set_ylabel(lab)
+        a.grid(alpha=0.3, lw=0.5)
+        if col.startswith("tariff"):
+            a.set_yscale("log")
+        else:
+            a.set_ylim(bottom=0)
+    ax[0].legend(loc="upper right", fontsize=8, frameon=False)
+    ax[-1].set_xlim(FIRST, LAST)
+    ax[-1].set_xlabel("Year")
+    fig.suptitle(f"GR4SP mapping mode, Victoria, {FIRST}-{LAST}: before and after the R15 fixes and the AES rebuild",
+                 fontsize=10)
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(OUT, f"pre_post_aes.{ext}"), dpi=200)
+    plt.close(fig)
+
+    # Figure 3: 1985-1998, where the AES rebuild acts, with the 1999 NEM record for the seam
+    z0 = 1985
+    panels3 = [("consumption_gwh", "Consumption\n(GWh)"),
+               ("total_emissions_mt", "Total emissions\n(Mt CO$_2$-e)"),
+               ("emissions_t_per_household", "Emissions per household\n(t CO$_2$-e)"),
+               ("residential_share", "Residential share\n(fraction)")]
+    fig, ax = plt.subplots(len(panels3), 1, figsize=(7.5, 9.0), sharex=True, constrained_layout=True)
+    for a, (col, lab) in zip(ax, panels3):
+        plot_lines(a, S, col, z0, LAST)
+        a.set_ylabel(lab)
+        a.grid(alpha=0.3, lw=0.5)
+        a.axvline(1989.5, color="0.3", ls=":", lw=1)
+        if col == "consumption_gwh":
+            a.plot([1999], [nem1999], "o", color="#1a1a1a", ms=6, label="1999 input (NEM record, spot market)")
+            a.text(1989.6, a.get_ylim()[0] + 0.03 * (a.get_ylim()[1] - a.get_ylim()[0]),
+                   "recorded generation to 1989 | 1990-1998 forecast (database) or AES", fontsize=7, color="0.3")
+            a.legend(loc="upper left", fontsize=8, frameon=False)
+    ax[-1].set_xlim(z0, 1999.5)
+    ax[-1].set_xlabel("Year")
+    fig.suptitle(f"GR4SP mapping mode, Victoria, {z0}-{LAST}: 1990-1998 consumption from the database and from AES",
+                 fontsize=10)
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(OUT, f"pre_post_aes_1985_1998.{ext}"), dpi=200)
+    plt.close(fig)
+    rm.OUT = out0
+
+    # Table
+    cols = ["consumption_gwh", "tariff_real2019_ckwh", "total_emissions_mt", "residential_emissions_mt",
+            "consumption_kwh_per_household", "emissions_t_per_household", "residential_share", "intensity_t_per_mwh"]
+    c = pd.concat({k: s[cols] for k, s in S.items()}, axis=1)
+    c.columns = [f"{b}|{a}" for a, b in c.columns]
+    c.to_csv(os.path.join(OUT, "pre_post_aes.csv"), float_format="%.6g")
+    same = {k: float((S["fixes + AES"].loc[FIRST:1989, k] - S["fixes"].loc[FIRST:1989, k]).abs().max()) for k in cols}
+
+    def dec(k, col, d0):
+        return S[k].loc[d0:min(d0 + 9, LAST), col].mean()
+
+    L = ["# R15: before and after the AES rebuild of 1990-1998 (written by `r15_figures.py`)", "",
+         "Runs: `v0.3.4` (before the R15 fixes); `fixes` = repair/r15-mapping bc910ed with historicGasFuels \"gas\" and "
+         "the database consumption; `fixes + AES` = the release run `r15_fixes/release` (2afa817), the same with "
+         "1990-1998 consumption rebuilt from AES 2020 Table F (table `consumption_aes_vic`, "
+         "`scripts/data/consumption_aes_vic.py`) and production written in MWh (float rounding of the MWh columns gives "
+         "differences of order 1e-3 GWh). Seed 1. Figures: `public_regime_fixed.png` (the R15 figure from "
+         "`fixes + AES`), `pre_post_aes.png` (1920-1998), `pre_post_aes_1985_1998.png`.", "",
+         "## Checks", "",
+         f"- `fixes + AES` vs `fixes`, 1920-1989, largest difference: "
+         + "; ".join(f"`{k}` {v:.3g}" for k, v in same.items()) + ".",
+         f"- Tariff band of the figure: AVG recomputed with pence turned into cents before 14 Feb 1966 vs the model, "
+         f"largest difference {tar_diff:.2e} c/kWh.",
+         f"- 1999 input consumption (NEM record, spot market): {nem1999:,.0f} GWh.", "",
+         "## Decade means", "",
+         "| Decade | Consumption fixes (GWh/yr) | Consumption fixes + AES (GWh/yr) | Total emissions v0.3.4 (Mt CO2-e/yr) | "
+         "Total emissions fixes (Mt CO2-e/yr) | Total emissions fixes + AES (Mt CO2-e/yr) | Residential fixes "
+         "(Mt CO2-e/yr) | Residential fixes + AES (Mt CO2-e/yr) | Tariff v0.3.4 (real 2019 c/kWh) | Tariff fixes "
+         "(real 2019 c/kWh) |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for d0 in range(1920, LAST + 1, 10):
+        L.append(f"| {d0}s | {dec('fixes', 'consumption_gwh', d0):,.0f} | {dec('fixes + AES', 'consumption_gwh', d0):,.0f}"
+                 f" | {dec('v0.3.4', 'total_emissions_mt', d0):.2f} | {dec('fixes', 'total_emissions_mt', d0):.2f} | "
+                 f"{dec('fixes + AES', 'total_emissions_mt', d0):.2f} | {dec('fixes', 'residential_emissions_mt', d0):.2f}"
+                 f" | {dec('fixes + AES', 'residential_emissions_mt', d0):.2f} | "
+                 f"{dec('v0.3.4', 'tariff_real2019_ckwh', d0):.1f} | {dec('fixes', 'tariff_real2019_ckwh', d0):.1f} |")
+    L += ["", "## 1988-1998 by year", "",
+          "| Year | Consumption fixes (GWh) | Consumption fixes + AES (GWh) | Total emissions fixes (Mt CO2-e) | "
+          "Total emissions fixes + AES (Mt CO2-e) | Emissions per household fixes (t CO2-e) | Emissions per household "
+          "fixes + AES (t CO2-e) | Residential share fixes (fraction) | Residential share fixes + AES (fraction) |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    for yr in range(1988, LAST + 1):
+        a, b = S["fixes"].loc[yr], S["fixes + AES"].loc[yr]
+        L.append(f"| {yr} | {a.consumption_gwh:,.0f} | {b.consumption_gwh:,.0f} | {a.total_emissions_mt:.2f} | "
+                 f"{b.total_emissions_mt:.2f} | {a.emissions_t_per_household:.3f} | {b.emissions_t_per_household:.3f} | "
+                 f"{a.residential_share:.4f} | {b.residential_share:.4f} |")
+    open(os.path.join(OUT, "pre_post_aes.md"), "w", encoding="utf8").write("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()
