@@ -66,6 +66,10 @@ jobs:
           echo "Tables restored: $(psql -d gr4spdb -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public';")"
           # Fail loudly if the snapshot did not actually land.
           test "$(psql -d gr4spdb -tAc 'SELECT count(*) FROM generationassets;')" -gt 0
+          # v0.3.5 (R15): the table consumption_aes_vic (setting historicConsumptionTable) is not in the
+          # 2021 dump; setup.ps1 / setup.sh add it the same way.
+          psql -d gr4spdb -v ON_ERROR_STOP=1 -q -f scripts/data/consumption_aes_vic.sql
+          test "$(psql -d gr4spdb -tAc 'SELECT count(*) FROM consumption_aes_vic;')" -eq 108
 
       - name: Make gradlew executable
         run: chmod +x gradlew
