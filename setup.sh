@@ -121,6 +121,11 @@ step "Restoring database from backup (this may take a minute)..."
 pg_restore -U postgres -d gr4spdb backupDB/DB-2021-8-21.sql
 ok "Database restored from backupDB/DB-2021-8-21.sql"
 
+# R15 (2 Dec 2026): table added after the 2021 dump (1990-1998 consumption from the Australian Energy Statistics,
+# setting historicConsumptionTable in simulationSettings/VIC.yaml)
+"$PSQL" -U postgres -d gr4spdb -v ON_ERROR_STOP=1 -q -f scripts/data/consumption_aes_vic.sql
+ok "Added table consumption_aes_vic (scripts/data/consumption_aes_vic.sql)"
+
 unset PGPASSWORD
 
 # --- Step 7: Validate ---

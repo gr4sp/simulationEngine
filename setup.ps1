@@ -118,6 +118,12 @@ try {
         Write-Host "           This does not affect GR4SP data. Continuing..." -ForegroundColor Yellow
     }
     Write-OK "Database restored from backupDB\DB-2021-8-21.sql"
+
+    # R15 (2 Dec 2026): table added after the 2021 dump (1990-1998 consumption from the Australian Energy Statistics,
+    # setting historicConsumptionTable in simulationSettings/VIC.yaml)
+    & $psql -U postgres -d gr4spdb -v ON_ERROR_STOP=1 -q -f scripts\data\consumption_aes_vic.sql
+    if ($LASTEXITCODE -ne 0) { throw "Could not load scripts\data\consumption_aes_vic.sql" }
+    Write-OK "Added table consumption_aes_vic (scripts\data\consumption_aes_vic.sql)"
 } finally {
     $env:PGPASSWORD = ""
 }

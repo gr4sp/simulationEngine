@@ -1,0 +1,25 @@
+indicator,metric,variant,median,p05,p95,mcse
+Wholesale price (annual),NSE,base,0.398519,0.257528,0.535571,0.0107517
+Wholesale price (annual),NSE,L1,0.202735,-0.101257,0.47606,0.0280749
+Wholesale price (annual),NSE,L2,0.0464084,-0.278136,0.296147,0.0203121
+Wholesale price (annual),Bias,base,-12.6021,-14.4081,-10.3684,0.203583
+Wholesale price (annual),Bias,L1,-6.09769,-9.62679,-3.18816,0.246849
+Wholesale price (annual),Bias,L2,-11.243,-13.3259,-9.29041,0.152051
+Wholesale price (annual),RMSE,base,17.7384,15.5869,19.708,0.157822
+Wholesale price (annual),RMSE,L1,20.4222,16.5555,24.0016,0.360084
+Wholesale price (annual),RMSE,L2,22.3349,19.1886,25.8575,0.236372
+Wholesale price (annual),r,base,0.84955,0.776988,0.89906,0.0057052
+Wholesale price (annual),r,L1,0.67225,0.529538,0.787588,0.00739081
+Wholesale price (annual),r,L2,0.555022,0.308231,0.69384,0.0115201
+Wholesale price (monthly),NSE,base,-0.266436,-0.935436,0.0670133,0.046626
+Wholesale price (monthly),NSE,L1,-1.86661,-3.50043,-0.969455,0.114428
+Wholesale price (monthly),NSE,L2,-0.835347,-1.66724,-0.39053,0.0565739
+Wholesale price (monthly),Bias,base,-12.319,-13.9965,-10.4207,0.162528
+Wholesale price (monthly),Bias,L1,-6.71043,-9.53564,-3.44285,0.191494
+Wholesale price (monthly),Bias,L2,-11.0656,-12.9964,-9.12965,0.154025
+Wholesale price (monthly),RMSE,base,33.1743,28.4739,41.0109,0.611123
+Wholesale price (monthly),RMSE,L1,49.9108,41.3692,62.537,1.00018
+Wholesale price (monthly),RMSE,L2,39.9365,34.7616,48.1416,0.613135
+Wholesale price (monthly),r,base,0.563558,0.46721,0.670449,0.0071193
+Wholesale price (monthly),r,L1,0.454113,0.377315,0.528224,0.00966723
+Wholesale price (monthly),r,L2,0.346137,0.242249,0.468195,0.00584969

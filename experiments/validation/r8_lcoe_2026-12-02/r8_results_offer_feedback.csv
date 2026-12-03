@@ -1,0 +1,74 @@
+variant,unit,months,months_above_floor,price_median,price_min,price_max,spearman_dcf_dprice
+L1,"Angelsea (Brown Coal, Turbine - Steam Sub Critical)",200,0,13.1791,10.256,16.1375,0.000804132
+L1,"Ararat Wind Farm (Wind, Wind Turbine - Onshore)",40,26,24.4717,24.0083,25.7232,0.0415145
+L1,"Bairnsdale (Gas Pipeline, Turbine - OCGT)",228,93,42.048,29.1488,125.79,-0.179392
+L1,"Bald Hills Wind Farm (Wind, Wind Turbine - Onshore)",58,40,26.1718,24.4801,27.077,-0.0469499
+L1,"Bannerton Solar Park (Solar, Solar PV - Single axis tracking)",14,7,17.4673,17.1922,17.4673,0.308607
+L1,"Bogong / Mackay (Water, Hydro - Dam)",122,0,16.2036,14.2654,17.5832,0.0769325
+L1,"Challicum Hills (Wind, Wind Turbine - Onshore)",204,156,47.1213,37.4708,54.6248,0.0924462
+L1,"Dartmouth (Water, Hydro - Dam)",222,1,14.6833,11.4012,17.5832,0.0967848
+L1,"Dartmouth (Water, Hydro - Gravity)",30,0,10.9176,10.4524,12.8353,-0.0209493
+L1,"Eildon (Water, Hydro - Dam)",252,18,14.2654,10.9176,20.1221,-0.0670222
+L1,"Gannawarra Solar Farm (Solar, Solar PV - Single axis tracking)",21,7,17.4673,17.1922,17.4673,0.298393
+L1,"Hazelwood 1 & 2 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,-0.0554379
+L1,"Hazelwood 3 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,-0.0502524
+L1,"Hazelwood 4 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,-0.0989456
+L1,"Hazelwood 5 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,0.0763594
+L1,"Hazelwood 6 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,0.0912164
+L1,"Hazelwood 7 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,0.119825
+L1,"Hazelwood 8 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,0.0790283
+L1,"Hume Dam VIC (Water, Hydro - Dam)",252,3,14.2654,10.4524,17.5832,0.0341589
+L1,"Jeeralang A (Gas Pipeline, Turbine - OCGT)",252,209,144.917,43.4081,179.027,-0.201457
+L1,"Jeeralang B (Gas Pipeline, Turbine - OCGT)",252,92,43.4081,35.8335,156.875,-0.207184
+L1,"Karadoc Solar Farm (Solar, Solar PV - Single axis tracking)",14,7,17.4673,17.1922,17.4673,0.308607
+L1,"Kiata Wind Farm (Wind, Wind Turbine - Onshore)",26,18,23.2481,22.8079,23.6201,-0.248414
+L1,"Lal Lal Wind Energy Facility - Yendon end (Wind, Wind Turbine - Onshore)",1,0,20.6295,20.6295,20.6295,
+L1,"Laverton North (Gas Pipeline, Turbine - OCGT)",168,0,39.9407,33.5578,44.9538,0.0760049
+L1,"Loy Yang A Power Station (Brown Coal, Turbine - Steam Sub Critical)",252,0,13.9972,10.256,17.2527,0.0314825
+L1,"Loy Yang B Power Station (Brown Coal, Turbine - Steam Sub Critical)",252,0,13.9972,10.256,17.2527,0.0100891
+L1,"Macarthur Wind Farm (Wind, Wind Turbine - Onshore)",83,65,29.1196,27.9398,30.5813,-0.161887
+L1,"McKay Creek Power Station (Water, Hydro - Gravity)",130,3,12.3425,10.4524,14.4861,0.0806132
+L1,"Mortlake (Gas Pipeline, Turbine - OCGT)",96,96,209.24,46.8042,221.23,-0.14473
+L1,"Morwell Power Station (Brown Coal, Turbine - Steam Sub Critical)",187,0,12.879,10.256,15.899,0.102536
+L1,"Mt Gellibrand Wind Farm (Wind, Wind Turbine - Onshore)",17,2,22.4391,22.0857,22.4391,-0.418508
+L1,"Mt Mercer Wind Farm (Wind, Wind Turbine - Onshore)",65,58,27.2011,25.7685,28.5022,0.00226382
+L1,"Murray 1 (Water, Hydro - Gravity)",138,0,16.2036,14.0159,17.5832,0.114801
+L1,"Murray 2 (Water, Hydro - Gravity)",138,0,16.2036,14.0159,17.5832,0.118302
+L1,"Newport (Gas Pipeline, Turbine - OCGT)",252,237,113.489,92.1904,162.037,-0.242119
+L1,"Numurkah Solar Farm (Solar, Solar PV - Single axis tracking)",7,0,16.5939,16.5939,16.5939,
+L1,"Oaklands Hill Wind Farm (Wind, Wind Turbine - Onshore)",94,87,30.9834,26.7932,32.7059,-0.0600829
+L1,"Portland Wind Farm (Wind, Wind Turbine - Onshore)",106,90,30.9582,27.8119,32.2019,-0.0294045
+L1,"Salt Creek Wind Farm (Wind, Wind Turbine - Onshore)",18,1,22.4391,22.0857,22.4391,-0.204124
+L1,"Somerton (Gas Pipeline, Turbine - OCGT)",216,216,64.0153,53.7283,162.037,-0.279515
+L1,"Valley Power (Gas Pipeline, Turbine - OCGT)",213,213,45.5869,39.3127,157.777,-0.269158
+L1,"Waubra (Wind, Wind Turbine - Onshore)",129,106,35.1534,28.8853,38.1466,-0.0801437
+L1,"Wemen Solar Farm (Solar, Solar PV - Fixed)",12,0,17.4673,17.4673,17.4673,
+L1,"West Kiewa (Water, Hydro - Dam)",252,16,14.2654,10.9176,18.0776,-0.0437105
+L1,"Yallourn W (Brown Coal, Turbine - Steam Sub Critical)",252,0,13.9972,10.256,17.2527,0.0680168
+L1,"Yambuk (Wind, Wind Turbine - Onshore)",156,129,35.4747,30.1352,41.602,-0.127642
+L1,"Yatpool Solar Farm (Solar, Solar PV - Single axis tracking)",1,0,16.5939,16.5939,16.5939,
+L2,"Angelsea (Brown Coal, Turbine - Steam Sub Critical)",200,0,13.1791,10.256,16.1375,0.0380009
+L2,"Bairnsdale (Gas Pipeline, Turbine - OCGT)",228,228,69.5049,47.6004,145.744,-0.329232
+L2,"Dartmouth (Water, Hydro - Gravity)",1,0,12.8353,12.8353,12.8353,
+L2,"Eildon (Water, Hydro - Dam)",1,1,20.1221,20.1221,20.1221,
+L2,"Hazelwood 1 & 2 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,-0.036542
+L2,"Hazelwood 3 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,-0.0279019
+L2,"Hazelwood 4 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,-0.0933844
+L2,"Hazelwood 5 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,0.0853089
+L2,"Hazelwood 6 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,0.121755
+L2,"Hazelwood 7 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,0.142112
+L2,"Hazelwood 8 (Brown Coal, Turbine - Steam Sub Critical)",218,0,13.7524,10.256,16.6595,0.078169
+L2,"Hume Dam VIC (Water, Hydro - Dam)",1,0,16.4372,16.4372,16.4372,
+L2,"Jeeralang A (Gas Pipeline, Turbine - OCGT)",252,213,166.745,43.6952,217.041,-0.168609
+L2,"Jeeralang B (Gas Pipeline, Turbine - OCGT)",252,83,42.5862,34.3397,217.041,-0.222574
+L2,"Laverton North (Gas Pipeline, Turbine - OCGT)",168,0,39.9407,33.5578,44.9538,0.0826145
+L2,"Loy Yang A Power Station (Brown Coal, Turbine - Steam Sub Critical)",252,0,13.9972,10.256,17.2527,0.0497505
+L2,"Loy Yang B Power Station (Brown Coal, Turbine - Steam Sub Critical)",252,0,13.9972,10.256,17.2527,0.0339422
+L2,"McKay Creek Power Station (Water, Hydro - Gravity)",1,1,14.4861,14.4861,14.4861,
+L2,"Mortlake (Gas Pipeline, Turbine - OCGT)",96,96,211.586,56.9049,224.769,0.0248379
+L2,"Morwell Power Station (Brown Coal, Turbine - Steam Sub Critical)",187,0,12.879,10.256,15.899,0.11591
+L2,"Newport (Gas Pipeline, Turbine - OCGT)",252,237,146.924,92.6383,190.303,-0.289682
+L2,"Somerton (Gas Pipeline, Turbine - OCGT)",216,216,78.1408,58.9663,162.037,-0.336451
+L2,"Valley Power (Gas Pipeline, Turbine - OCGT)",213,213,45.7765,38.3302,157.777,-0.311913
+L2,"West Kiewa (Water, Hydro - Dam)",1,1,18.0776,18.0776,18.0776,
+L2,"Yallourn W (Brown Coal, Turbine - Steam Sub Critical)",252,0,13.9972,10.256,17.2527,0.0914142

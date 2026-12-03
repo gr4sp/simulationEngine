@@ -255,6 +255,17 @@ public class Settings implements java.io.Serializable {
     //output of every wind row (market and off-market: capacity x the month's capacity factor) is added to the monthly
     //target, as for the fuels outside demandRecordFuels. Months with recorded wind are unchanged. False: v0.3.3 behaviour
     public boolean windOutsideRecord = false;
+    //R15 (2 Dec 2026), mapping mode only: pattern (regular expression, found anywhere in the fuel name, case-insensitive)
+    //of the units that take the recorded gas generation (gas_ocgt_gwh, gas_steam_gwh) before the spot market. Unset:
+    //"^Gas$" (v0.3.4: the name must be exactly "Gas", so the "Gas Pipeline" units of 1969-1998 take none)
+    public String historicGasFuels;
+    //R15 (2 Dec 2026): CSV in simulationSettings (date, total_consumption_gwh, browncoal_gwh, hydro_gwh, gas_ocgt_gwh,
+    //gas_steam_gwh) whose monthly rows replace those of generation_consumption_historic (VIC: 1990-1998 rebuilt from the
+    //Australian Energy Statistics). Unset: the database rows
+    public String historicConsumptionFile;
+    //R15 (2 Dec 2026): database table with the same columns (VIC: consumption_aes_vic, scripts/data/consumption_aes_vic.py
+    //--to-db); takes precedence over historicConsumptionFile. Unset: not used
+    public String historicConsumptionTable;
     //Solar adoption step 2 (14 Nov 2026): CSV in simulationSettings with the recorded residential grid electricity by
     //financial year (fy, residential_twh, ...: AES Table F3). With it, households' use is each calendar year's
     //residential electricity (AES to its last year, then the ISP's residential grid demand for the consumption scenario,
@@ -705,6 +716,17 @@ public class Settings implements java.io.Serializable {
     public String getDemandRecordFuels() { return demandRecordFuels; }
 
     public boolean getWindOutsideRecord() { return windOutsideRecord; }
+    public String getHistoricConsumptionFile() { return historicConsumptionFile; }
+    public String getHistoricConsumptionTable() { return historicConsumptionTable; }
+
+    private transient java.util.regex.Pattern historicGasFuelsPattern;
+
+    public java.util.regex.Pattern getHistoricGasFuelsPattern() {
+        if (historicGasFuelsPattern == null)
+            historicGasFuelsPattern = java.util.regex.Pattern.compile(
+                    historicGasFuels == null ? "^Gas$" : historicGasFuels, java.util.regex.Pattern.CASE_INSENSITIVE);
+        return historicGasFuelsPattern;
+    }
 
     public String getResidentialConsumptionFile() { return residentialConsumptionFile; }
 

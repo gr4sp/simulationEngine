@@ -343,6 +343,10 @@ public class LoadData implements java.io.Serializable {
 
     // Select tariffs function
 
+    //R15: Australian decimal currency day, and cents per penny (1 d = 1/240 pound = 2/240 dollars = 5/6 c)
+    static final java.util.Date DECIMAL_DAY = java.sql.Date.valueOf("1966-02-14");
+    static final float PENCE_TO_CENTS = 5f / 6f;
+
     public static void
     selectTariffs(Gr4spSim data, String startDate, String endDate, String areaCode) {
 
@@ -424,6 +428,11 @@ public class LoadData implements java.io.Serializable {
 
                 //Get CPI conversion
                 float conversion_rate = data.getCpi_conversion().get(cStartDate);
+
+                //R15 (2 Dec 2026): rows dated before decimal currency day (14 February 1966) are in pence per unit
+                //(columns "(d/unit)"); 1 pound = 240 d = 2 dollars, so 1 d = 5/6 c. cpi_conversion is a price ratio
+                //(the RBA pre-decimal calculator's ratio without the pound-to-dollar step), so the unit is converted here
+                if (cStartDate.before(DECIMAL_DAY)) conversion_rate *= PENCE_TO_CENTS;
 
                 Contract contract = new Contract(
                         rs.getString("organisation_tariff_name"),
@@ -1167,6 +1176,57 @@ public class LoadData implements java.io.Serializable {
     }
 
 
+    /**
+     * R15 (2 Dec 2026), settings historicConsumptionFile: monthly rows (date, total_consumption_gwh, browncoal_gwh,
+     * hydro_gwh, gas_ocgt_gwh, gas_steam_gwh) that replace those of generation_consumption_historic for the same months
+     * (VIC: 1990-1998 rebuilt from the Australian Energy Statistics, scripts/data/consumption_aes_vic.py). Other
+     * columns of those months are kept. Empty map when unset.
+     * Settings historicConsumptionTable (2 Dec 2026): the same rows from a database table (VIC: consumption_aes_vic,
+     * written by scripts/data/consumption_aes_vic.py --to-db); it takes precedence over historicConsumptionFile.
+     */
+    static java.util.Map<java.util.Date, double[]> historicConsumptionOverride(Gr4spSim data) {
+        java.util.Map<java.util.Date, double[]> m = new java.util.HashMap<>();
+        String table = data.settings.getHistoricConsumptionTable();
+        if (table != null) {
+            if (!table.matches("[A-Za-z_][A-Za-z0-9_]*"))
+                throw new IllegalArgumentException("historicConsumptionTable is not a table name: " + table);
+            String sql = "SELECT date, total_consumption_gwh, browncoal_gwh, hydro_gwh, gas_ocgt_gwh, gas_steam_gwh FROM "
+                    + table + " ORDER BY date;";
+            try (Connection conn = DriverManager.getConnection(data.url);
+                 Statement stmt = conn.createStatement();
+                 ResultSet rs = stmt.executeQuery(sql)) {
+                while (rs.next()) {
+                    double[] v = new double[5];
+                    for (int i = 0; i < 5; i++) v[i] = rs.getDouble(i + 2);
+                    m.put(rs.getDate("date"), v);
+                }
+            } catch (SQLException e) {
+                throw new RuntimeException("Cannot read historicConsumptionTable " + table + ". If the table is missing "
+                        + "(it is not in the DB-2021-8-21 dump), run: psql -U postgres -d gr4spdb -f "
+                        + "scripts/data/consumption_aes_vic.sql", e);
+            }
+            return m;
+        }
+        String f = data.settings.getHistoricConsumptionFile();
+        if (f == null) return m;
+        try {
+            java.util.List<String> lines = java.nio.file.Files.readAllLines(java.nio.file.Paths.get("").toAbsolutePath()
+                    .normalize().resolve("simulationSettings").resolve(f));
+            boolean header = true;
+            for (String line : lines) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                if (header) { header = false; continue; }
+                String[] c = line.split(",");
+                double[] v = new double[5];
+                for (int i = 0; i < 5; i++) v[i] = Double.parseDouble(c[i + 1].trim());
+                m.put(java.sql.Date.valueOf(c[0].trim()), v);
+            }
+        } catch (java.io.IOException e) {
+            throw new RuntimeException("Cannot read historicConsumptionFile " + f, e);
+        }
+        return m;
+    }
+
     public static void
     selectConsumption(Gr4spSim data, String startDate, String startSpotDate, String endDate) {
 
@@ -1175,6 +1235,8 @@ public class LoadData implements java.io.Serializable {
         /**
          * Load historic Total Consumption per month up to start of Spot market
          * */
+
+        java.util.Map<java.util.Date, double[]> override = historicConsumptionOverride(data);
 
         String sql = "SELECT date, total_consumption_gwh, hydro_gwh, wind_gwh" +
                 " FROM  generation_consumption_historic WHERE " +
@@ -1195,6 +1257,13 @@ public class LoadData implements java.io.Serializable {
                 Double gwh = rs.getDouble("total_consumption_gwh");
                 Double renewable_gwh = rs.getDouble("hydro_gwh");
                 RECORD_WIND_GWH.put(d, rs.getDouble("wind_gwh"));
+
+                //R15: months replaced by historicConsumptionFile
+                double[] o = override.get(d);
+                if (o != null) {
+                    gwh = o[0];
+                    renewable_gwh = o[2];
+                }
 
                 //If monthly consumption doesn't exist, create it
                 if (!data.getMonthly_consumption_register().containsKey(d)) {
@@ -1556,6 +1625,8 @@ public class LoadData implements java.io.Serializable {
     public static void
     selectGenerationHistoricData(Gr4spSim data, String startDate, String endDate) {
 
+        java.util.Map<java.util.Date, double[]> override = historicConsumptionOverride(data);
+
         SimpleDateFormat stringToDate = new SimpleDateFormat("yyyy-MM-dd");
 
         /**
@@ -1590,6 +1661,18 @@ public class LoadData implements java.io.Serializable {
                         rs.getFloat("browncoal_gwh"), rs.getFloat("imports_dollargwh"), rs.getFloat("imports_gwh"), rs.getFloat("exports_dollargwh"),
                         rs.getFloat("exports_gwh")
                 );
+
+                //R15: months replaced by historicConsumptionFile (brown coal, hydro, gas; the total is recomputed)
+                double[] o = override.get(d);
+                if (o != null) {
+                    genData.brownCoalGWh = (float) o[1];
+                    genData.hydroGWh = (float) o[2];
+                    genData.gasOcgtGWh = (float) o[3];
+                    genData.gasSteamGWh = (float) o[4];
+                    genData.totalGWh = genData.exportsGWh + genData.brownCoalGWh + genData.gasSteamGWh
+                            + genData.gasOcgtGWh + genData.batteryGWh + genData.hydroGWh + genData.windGWh
+                            + genData.solarUtilityGWh + genData.solarRooftopPVGWh;
+                }
 
                 //If monthly gen datapoint doesn't exist, create it
                 if (!data.getMonthly_generation_register().containsKey(d)) {
