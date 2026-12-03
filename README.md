@@ -385,8 +385,8 @@ The version used in the methods article (in preparation) is the release `v0.3.5`
 public regime 1920-1998: pence to cents before 1966, each fuel counted once, gas matched, 1990-1998 consumption from
 the Australian Energy Statistics, production and system emissions written; simulation mode from 1999 unchanged, so the
 validation in `experiments/validation/ensemble_2026-11-28/` stands; verification of the public regime in
-`experiments/validation/mapping_mode_2026-12-01/r15/verification.md`). Its Zenodo DOI is added here once the release
-is archived. Earlier: `v0.3.4` (R10 fixes: wind outside the record in the demand target, scheduled and semi-scheduled
+`experiments/validation/mapping_mode_2026-12-01/r15/verification.md`), [10.5281/zenodo.24765244](https://doi.org/10.5281/zenodo.24765244).
+Earlier: `v0.3.4` (R10 fixes: wind outside the record in the demand target, scheduled and semi-scheduled
 units in the market at any size), [10.5281/zenodo.24627790](https://doi.org/10.5281/zenodo.24627790);
 `v0.3.3`, [10.5281/zenodo.24520093](https://doi.org/10.5281/zenodo.24520093) (network losses repaired and sourced;
 otherwise the results of `v0.3.2`, [10.5281/zenodo.24487970](https://doi.org/10.5281/zenodo.24487970)). To cite the software regardless of version, use the
