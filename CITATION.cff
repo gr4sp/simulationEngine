@@ -42,9 +42,11 @@ keywords:
 license: MIT
 version: 0.3.5
 date-released: '2026-12-02'
-# Until Zenodo archives v0.3.5, the concept DOI (resolves to the latest release); then the DOI of this version.
-doi: 10.5281/zenodo.24487969
+doi: 10.5281/zenodo.24765244
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24765244
+    description: Version v0.3.5
   - type: doi
     value: 10.5281/zenodo.24627790
     description: Version v0.3.4
