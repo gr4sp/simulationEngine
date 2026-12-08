@@ -98,7 +98,7 @@ whose parameter list predates the repairs (`PARAMETER_AUDIT_R3.md`); "tested" me
 | A28 | EVA | IMAP's 57 m2 low flats are pre-1992 dwellings | | decision | no | R4 step 8 |
 | A29 | EVA | Incomes spread evenly within a census bracket; payers of housing costs in six equal groups per cell | | assumed | no | R4 steps 4, 5b |
 | A30 | EVA | 1996 and 2001 housing costs: the 2006 census moved by the ratio of the type's medians | | constructed | no | R4 step 5b |
-| A31 | EVA | Gas tariff before 2006 falls back 3 % a year | | constructed | no | notebook (`gas_tariff` column) |
+| A31 | EVA | Gas tariff before 2006 falls back 3 % a year; all EVA money in real 2019 dollars (R23: gas 2006-2017 from the 2017 Gas Price Trends Review in 2019 dollars, 2018 on Core Energy real January 2018 / 0.40 wholesale share x 1.02; incomes and housing costs deflated with `cpi_conversion`) | | constructed | no | notebook (`gas_tariff` column; cells 37, 41, 46, 59) |
 | A32 | Solar adoption | Tenure before 2006 held at the 2006 shares | | assumed | no | `STEP1_DATA.md` |
 | A33 | Solar adoption | Exports before November 2009 credited at the retail rate | | assumed | no | `STEP1_DATA.md` |
 | A34 | Solar adoption | Economics values marked `secondary` (10) or `assumed` (4): 2015-16 minimum feed-in tariffs, Solar Credits dates, Solar Homes cap and income limit, zone 4 rating, certificate price before 2011 | | secondary, assumed | planned | `rooftop_pv_economics_VIC.csv` |

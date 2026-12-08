@@ -70,8 +70,14 @@ Only part of `VIC.yaml` cites its sources in comments today (the IASR cost and o
 
 - **Per fuel and technology** (`generators:`): base price, min/max capacity factor (availability), emissions factors,
   SRMC options, forced outage rate, storage settings. Cost and outage values: AEMO 2020 IASR and ACIL Tasman 2009
-  (cited in the file header). Base prices and emissions factors: the original model's values (main article Table
-  A.1), source per value not yet recorded. Values changed in R3 step 1 (solar/wind SRMC offers, wind availability
+  (cited in the file header). Base prices: the original model's values (main article Table A.1), source per value not
+  yet recorded. Emissions factors per fuel type (R23, 8 Dec 2026, source in a comment beside each value): CER NGER
+  Victorian generation-weighted averages (brown coal 1.23, gas 0.56), AEMO's CDEII available generators list (diesel
+  0.957, biomass 0.023, landfill biogas 0.062; values from a list earlier than the repository's January 2022 copy,
+  `experiments/simulationData/co2eii_available_generators.csv`), CER scope 1 averages (wind, hydro, solar); CCGT 0.49
+  has no recorded source. The 13 stations of `generator_parameters_VIC.csv` take their own NGER intensity instead. Fuel
+  types without a key take `Default` (0.023): bagasse, dry wood, municipal solid waste, both landfill names and the gas
+  reciprocating engines; oil and town gas (closed 1936) have their own keys since R23, with no effect on any output. Values changed in R3 step 1 (solar/wind SRMC offers, wind availability
   0.30, hydro 0.20, coal 0.90, battery offer factor): derivation in the notes repo,
   `docs/r3_offer_tests_30oct/README.md`.
 - **Market** (`arena:`): which generators bid in which market, participation thresholds.
@@ -92,7 +98,7 @@ Only part of `VIC.yaml` cites its sources in comments today (the IASR cost and o
 
 ## 5. Gaps to close
 
-- `VIC.yaml`: add a source comment to each per-fuel value (base prices, emissions factors, capacity factors).
+- `VIC.yaml`: add a source comment to each per-fuel base price and capacity factor (emissions factors done, R23).
 - `domestic_consumers`: name the original source.
 - `historic_inflation`: replace the secondary source with ABS 6401.0 (as `cpi_melbourne.csv` already does).
 - `historic_tariff_contribution`: replaced in the base case by `tariff_contribution_VIC.csv`; 1999-2000 have no source
