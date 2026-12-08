@@ -275,6 +275,19 @@ generators:
 
   #TODO: battery storage LCOE. Only discharge
 
+  # Emission factor sources (R23, 8 Dec 2026), t CO2-e per MWh sent out, scope 1:
+  #  NGER = Clean Energy Regulator, National Greenhouse and Energy Reporting, electricity sector emissions and
+  #    generation data, Victorian generation-weighted average (URL below); 2013-14 to 2018-19 the Victorian values are
+  #    brown coal 1.199-1.248, gas 0.556-0.594, landfill gas 0.052-0.057.
+  #  CDEII = AEMO, Carbon Dioxide Equivalent Intensity Index, available generators list ("usual CO2EII" below). The
+  #    values here are from an earlier list than the repository's copy (experiments/simulationData/
+  #    co2eii_available_generators.csv, published 14 Jan 2022), which has biomass 0.023, landfill 0.083 and diesel
+  #    0.785-1.492 (median 1.014).
+  # Keys are matched by fuel_type exactly, else by a key containing both fuel_type and technology_type, else Default
+  # (Settings.getGenSettings). Fuel types without a key of their own take Default: Bagasse, Dry Wood (the key is
+  # 'Dry wood'), Municipal Solid Waste, Landfill Gas and Landfill Methane / Landfill Gas (the 'Landfill' key matches
+  # neither), and the Gas Pipeline reciprocating engines (4.3 MW, from 2001).
+
   Default:
     #LCOE Price Parameters
     basePriceMWh: 1
@@ -285,6 +298,7 @@ generators:
     # DEFAULT summer CF equalised to annual for now (TODO: set the right % - divergent value was 0.5)
     maxCapacityFactorSummer: 0.9
     # Emission intensity List, by increasing start year.
+    # 0.023: CDEII biomass and industrial materials (the fuels without a key above are mostly biomass)
     emissionFactors:
       - startYear: 1850
         minEF: 0.023
@@ -292,6 +306,38 @@ generators:
         expRateEF: 0.0 #0.151
     # This will be used to multiply the nameplate capacity of the generators in the DB
     # It can be used to increase the capacity or decrease it, simulating the closure or introduction of new capacity
+    nameplateCapacityChange: 1.0
+
+  # R23 (8 Dec 2026): fuel_type Oil, 26 database rows, 7.5 MW, 1881-1936
+  Oil:
+    # Default's parameters except the emission factor (R23: before, Default's 0.023). No effect on output: in mapping
+    # mode only fuels with a recorded series generate, and these units closed before simulation mode (1999)
+    basePriceMWh: 1
+    marketPriceCap: 8000
+    minCapacityFactor: 0
+    maxCapacityFactor: 0.9
+    maxCapacityFactorSummer: 0.9
+    emissionFactors:
+      - startYear: 1850
+        minEF: 0.957 # CDEII diesel oil, as Diesel
+        linRateEF: 0.0
+        expRateEF: 0.0
+    nameplateCapacityChange: 1.0
+
+  # R23 (8 Dec 2026): fuel_type Gas, 2 database rows, 1.6 MW, 1894-1936
+  Gas:
+    # Default's parameters except the emission factor (R23: before, Default's 0.023). No effect on output: in mapping
+    # mode only fuels with a recorded series generate, and these units closed before simulation mode (1999)
+    basePriceMWh: 1
+    marketPriceCap: 8000
+    minCapacityFactor: 0
+    maxCapacityFactor: 0.9
+    maxCapacityFactorSummer: 0.9
+    emissionFactors:
+      - startYear: 1850
+        minEF: 0.56 # NGER Victorian gas, as OCGT
+        linRateEF: 0.0
+        expRateEF: 0.0
     nameplateCapacityChange: 1.0
 
   # Weighted average using http://www.cleanenergyregulator.gov.au/NGER/National%20greenhouse%20and%20energy%20reporting%20data/electricity-sector-emissions-and-generation-data
@@ -308,6 +354,7 @@ generators:
     maxCapacityFactor: 0.9
     maxCapacityFactorSummer: 0.9
     # Emission Factor List, by increasing start year
+    # 0.062: CDEII landfill biogas methane (NGER Victorian landfill gas 0.052-0.057)
     emissionFactors:
       - startYear: 1850
         minEF: 0.062
@@ -330,7 +377,7 @@ generators:
     # Emission Factor List, by increasing start year
     emissionFactors:
       - startYear: 1850
-        minEF: 0.957
+        minEF: 0.957 # CDEII diesel oil
         linRateEF: 0.0 #0.01
         expRateEF: 0.0 #0.178
     # This will be used to multiply the nameplate capacity of the generators in the DB
@@ -349,7 +396,7 @@ generators:
     # Emission Factor List, by increasing start year
     emissionFactors:
       - startYear: 1850
-        minEF: 0.023
+        minEF: 0.023 # CDEII biomass and industrial materials
         linRateEF: 0.0 # 0.01
         expRateEF: 0.0 # 0.151
     # This will be used to multiply the nameplate capacity of the generators in the DB
@@ -368,7 +415,7 @@ generators:
     # Emission Factor List, by increasing start year
     emissionFactors:
       - startYear: 1950
-        minEF: 0.062
+        minEF: 0.062 # as Biogas; no fuel_type in the database matches this key (see above)
         linRateEF: 0.0 # 0.01
         expRateEF: 0.0 # 0.151
     # This will be used to multiply the nameplate capacity of the generators in the DB
@@ -395,7 +442,7 @@ generators:
     # Emission Factor, by increasing start year
     emissionFactors:
       - startYear: 1850
-        minEF: 1.23 #1.19
+        minEF: 1.23 #1.19  NGER Victorian brown coal
         linRateEF: 0.0 # 0.01
         expRateEF: 0.0 # 0.178
       - startYear: 1964
@@ -423,7 +470,7 @@ generators:
     # Emission Factor, by increasing start year
     emissionFactors:
       - startYear: 1850
-        minEF: 0.56   #0.49
+        minEF: 0.56   #0.49  NGER Victorian gas
         linRateEF: 0.0 #0.01
         expRateEF: 0.0 #0.151
     # This will be used to multiply the nameplate capacity of the generators in the DB
@@ -447,7 +494,7 @@ generators:
     # Emission Factor, by increasing start year
     emissionFactors:
       - startYear: 1850
-        minEF: 0.49
+        minEF: 0.49 # no source recorded (one unit, 21 MW, from 2013); NGER Victorian gas is 0.56
         linRateEF: 0.0 # 0.01
         expRateEF: 0.0 #0.151
     # This will be used to multiply the nameplate capacity of the generators in the DB
@@ -559,7 +606,7 @@ generators:
     # Emission Factor List, by increasing start year.
     emissionFactors:
       - startYear: 1850
-        minEF: 0.00
+        minEF: 0.00 # no direct emissions; charging energy is counted at the generators
         linRateEF: 0.0
         expRateEF: 0.0
     # This will be used to multiply the nameplate capacity of the generators in the DB
