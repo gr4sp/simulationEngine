@@ -27,7 +27,7 @@ cd simulationEngine
 ```
 
 The full history is about 1.3 GB and takes around ten minutes to clone. To reproduce a release you only need that
-release: `git clone --depth 1 --branch v0.3.5 https://github.com/gr4sp/simulationEngine.git`.
+release: `git clone --depth 1 --branch v0.3.6 https://github.com/gr4sp/simulationEngine.git`.
 
 > **Windows: enable long paths first.** A few data files in `experiments/assesmentData/` have descriptive names up to 139 characters. Combined with a deep clone location, these can exceed the legacy 260-character Windows path limit and the clone fails with `error: unable to create file ...: Filename too long`. Enable long-path support once (Administrator PowerShell):
 >
@@ -230,7 +230,7 @@ results move:
 |---|---|
 | **Code** | the tagged release for the article (see [Citing GR4SP](#citing-gr4sp)) |
 | **Settings** | `simulationSettings/VIC.yaml`, unmodified |
-| **Database** | `backupDB/DB-2021-8-21.sql` plus the table `consumption_aes_vic` (`scripts/data/consumption_aes_vic.sql`, from v0.3.5) and the SECV tariffs 1991-1998 (`scripts/data/tariffshistoric_secv_1991_1998.sql`, after v0.3.5), all loaded by `setup.ps1` / `setup.sh`; the same content as the dump DB-2026-12-09 (branch `release/database-2026-12-09`) |
+| **Database** | `backupDB/DB-2021-8-21.sql` plus the table `consumption_aes_vic` (`scripts/data/consumption_aes_vic.sql`, from v0.3.5) and the SECV tariffs 1991-1998 (`scripts/data/tariffshistoric_secv_1991_1998.sql`, from v0.3.6), all loaded by `setup.ps1` / `setup.sh`; the same content as the dump DB-2026-12-09 (branch `release/database-2026-12-09`) |
 
 > ⚠️ **Do not refresh the database before reproducing.** The scripts under `scripts/data/`
 > ([Updating Victorian Electricity Data](#updating-victorian-electricity-data)) overwrite
@@ -250,9 +250,8 @@ of the Supplement and the energy-vulnerability indicators. The earlier results (
 reproduced from tag `v0.1-article` and the Zenodo deposit below.
 
 GR4SP continues to be developed. The state of the model that reproduces the methods article is
-fixed by the `v0.3.5` tag together with the database snapshot the repository ships and the table the setup scripts
-add (the pre-repair
-results by the `v0.1-article` tag);
+fixed by the `v0.3.6` tag together with the database it reads (DB-2021-8-21 plus the two scripts above, archived as
+the dump DB-2026-12-09; the pre-repair results by the `v0.1-article` tag);
 see [Reproducing the Article's Results](#reproducing-the-articles-results).
 
 ---
@@ -314,22 +313,30 @@ The script skips files already present, so it is safe to re-run. Fetching only t
 
 ## Data archives
 
-One Zenodo deposit holds the data behind the published results, under the concept DOI
-[10.5281/zenodo.4667996](https://doi.org/10.5281/zenodo.4667996). It always resolves to the latest one. Its versions do not
-carry the same files, and a Zenodo version does not inherit the previous one's, so the version matters when
-fetching rather than citing:
+**Input database.** `backupDB/DB-2021-8-21.sql` is the dump the setup scripts restore; from `v0.3.5` they add
+`scripts/data/consumption_aes_vic.sql` and from `v0.3.6` `scripts/data/tariffshistoric_secv_1991_1998.sql`. The
+result equals the dump DB-2026-12-09 (MD5 `b2592d27bcb21827fac0def9f141bf9f`; branch `release/database-2026-12-09`,
+which holds the dump, its build script and a table-by-table check). Both dumps go to their own Zenodo record, as two
+versions: 2021-08-21 (read by `v0.1-article` to `v0.3.5`) and 2026-12-09 (read by `v0.3.6`). DOI: *pending upload*.
+`backupDB/DB-2020-12-14.sql` is the dump of record 10.5281/zenodo.4667997 (version 1.0 below, same MD5); it differs
+from DB-2021-8-21 in `tariffshistoric` (`average_dckwh`, 1998-2019) and in 14 re-dated rows of
+`total_demand_halfhour` (1999-2010), and the model reads both tables, so do not use it to reproduce a release.
+`backupDB/DB-2026-08-11.sql` is a database refreshed with current data (see
+[Updating Victorian Electricity Data](#updating-victorian-electricity-data)); no release reads it.
+
+**Outputs.** The repository holds no outputs from `v0.3.6`; [`REPRODUCE.md`](REPRODUCE.md) regenerates them.
+Outputs of earlier versions are in their software archives (up to `v0.3.5`,
+[10.5281/zenodo.24765244](https://doi.org/10.5281/zenodo.24765244)) and in one Zenodo deposit, concept DOI
+[10.5281/zenodo.4667996](https://doi.org/10.5281/zenodo.4667996), which always resolves to its latest version. Its
+versions do not carry the same files, so the version matters when fetching rather than citing:
 
 | Version | Record | Contents |
 |---|---|---|
-| 1.0 | [4667997](https://zenodo.org/records/4667997) | The PostgreSQL input database that initialises the simulation engine — generation and network assets, actors, demand, tariffs, and the historical registers. |
-| 2.0 | [8320754](https://zenodo.org/records/8320754) | Additional input datasets, simulation outputs, and sensitivity and uncertainty analysis results — including the 14 scenario archives. |
+| 1.0 | [4667997](https://zenodo.org/records/4667997) | The PostgreSQL input database of 14 December 2020 (`backupDB/DB-2020-12-14.sql`). |
+| 2.0 | [8320754](https://zenodo.org/records/8320754) | Additional input datasets, simulation outputs, and sensitivity and uncertainty analysis results, including the 14 scenario archives. |
 | 3.0 | [22172036](https://zenodo.org/records/22172036) | The validation ensemble, the pinned business-as-usual run behind Table 4, and the EET screening table. |
 
-`backupDB/` holds the database dumps the setup script restores from. Version 1.0 above archives the dump of 14 December 2020
-(`backupDB/DB-2020-12-14.sql`, same MD5). Release `v0.3.4` reads the later dump `backupDB/DB-2021-8-21.sql`,
-which is in its software archive ([10.5281/zenodo.24627790](https://doi.org/10.5281/zenodo.24627790)).
-The two dumps differ in `tariffshistoric` (`average_dckwh`, 1998-2019) and in 14 re-dated rows of `total_demand_halfhour`
-(1999-2010), and the model reads both tables, so reproduce `v0.3.4` with `DB-2021-8-21.sql`, not with version 1.0.
+`experiments/simulationData/fetch_results.py` downloads versions 2.0 and 3.0 (see [Notebooks](#notebooks)).
 
 ---
 
@@ -337,11 +344,14 @@ The two dumps differ in `tariffshistoric` (`average_dckwh`, 1998-2019) and in 14
 
 If you use GR4SP, please cite the software using the metadata in [`CITATION.cff`](CITATION.cff).
 
-The version used in the methods article (in preparation) is the release `v0.3.5` (R15 mapping-mode repairs for the
-public regime 1920-1998: pence to cents before 1966, each fuel counted once, gas matched, 1990-1998 consumption from
-the Australian Energy Statistics, production and system emissions written; simulation mode from 1999 unchanged, so the
-validation in `experiments/validation/ensemble_2026-11-28/` stands; verification of the public regime in
-`experiments/validation/mapping_mode_2026-12-01/r15/verification.md`), [10.5281/zenodo.24765244](https://doi.org/10.5281/zenodo.24765244).
+The version used in the methods article (in preparation) is the release `v0.3.6` (R23: SECV tariffs 1991-1998
+sourced, landfill emission factor 0.062 t CO2-e/MWh from AEMO CDEII, emission-factor sources in `VIC.yaml`,
+energy-vulnerability indicators in real January 2019 dollars; no committed outputs, [`REPRODUCE.md`](REPRODUCE.md)
+regenerates them), DOI *pending* (added once Zenodo archives the release).
+Earlier: `v0.3.5` (R15 mapping-mode repairs for the public regime 1920-1998: pence to cents before 1966, each fuel
+counted once, gas matched, 1990-1998 consumption from the Australian Energy Statistics, production and system emissions
+written; it holds the validation ensemble, figures and tables of that version),
+[10.5281/zenodo.24765244](https://doi.org/10.5281/zenodo.24765244);
 Earlier: `v0.3.4` (R10 fixes: wind outside the record in the demand target, scheduled and semi-scheduled
 units in the market at any size), [10.5281/zenodo.24627790](https://doi.org/10.5281/zenodo.24627790);
 `v0.3.3`, [10.5281/zenodo.24520093](https://doi.org/10.5281/zenodo.24520093) (network losses repaired and sourced;

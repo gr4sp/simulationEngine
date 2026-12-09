@@ -40,9 +40,11 @@ keywords:
   - Socio-technical systems
   - Simulation
 license: MIT
-version: 0.3.5
-date-released: '2026-12-02'
-doi: 10.5281/zenodo.24765244
+version: 0.3.6
+# date-released: the day the v0.3.6 tag is made (update if it is not 2026-12-10).
+date-released: '2026-12-10'
+# v0.3.6 version DOI: added after Zenodo archives the release (as for v0.3.5, PR #36).
+doi: 10.5281/zenodo.24487969
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24765244
@@ -60,6 +62,8 @@ identifiers:
     value: 10.5281/zenodo.24487969
     description: All versions (concept DOI)
 # Earlier scenario and sensitivity outputs (dataset, not this code): 10.5281/zenodo.4667996
+# Input database (DB-2021-8-21, DB-2026-12-09): own Zenodo record, DOI added once Angela uploads it
+# (release/database_2026-12-09/UPLOAD.md on branch release/database-2026-12-09).
 references:
   - type: dataset
     title: 'GR4SP Suite: Additional Data and Simulation Results'
