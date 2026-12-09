@@ -258,11 +258,16 @@ def main():
          "## Point 2: decade table", "",
          "Each decade value is the mean of the yearly values of the years shown (the 1990s stop at 1998). Yearly values: "
          "consumption per household and emissions are sums of the 12 months; the tariff is the year's value (the same in "
-         "every month); households are the January count. Total emissions = sum over months of (emissions per household "
-         "x households / residential share); residential emissions = sum over months of (emissions per household x "
-         "households).", "", tmd, "",
-         f"- Total emissions computed instead as consumption x k1 (months summed): largest yearly difference to the table's "
-         f"method {(s.total_emissions_k1_mt - s.total_emissions_mt).abs().max():.2e} Mt CO2-e.",
+         "every month); households are the January count. Total emissions = `System GHG Emissions` summed over the "
+         "months: recorded generation by fuel x emission factors, before network losses (R21, Angela, 4 Dec 2026; up to "
+         "then consumption x k1, which counts the losses twice as the consumption input is generation entering the "
+         "network); residential emissions = sum over months of (emissions per household x households), i.e. household "
+         "(delivered) consumption x k1. The residential share is residential consumption / generation into the network.",
+         "", tmd, "",
+         f"- Consumption x k1 (months summed) against emissions per household x households / share: largest yearly "
+         f"difference {(s.total_emissions_k1_mt - s.total_emissions_mt).abs().max():.2e} Mt CO2-e. Consumption x k1 / "
+         f"`System GHG Emissions`: {(s.total_emissions_mt / s.generation_emissions_mt).min():.3f} to "
+         f"{(s.total_emissions_mt / s.generation_emissions_mt).max():.3f} (the losses counted twice; not used).",
          "- Residential share: configuration key `domesticConsumptionPercentage: 0.3` (VIC.yaml, `consumers` block; "
          "comment: \"Percentage of Total Consumption that corresponds to residential consumption\"). Present in the first "
          "commit of the repository (6dbb43d, 6 Sep 2022) with no source in the comment, the git history or INPUTS.md: an "

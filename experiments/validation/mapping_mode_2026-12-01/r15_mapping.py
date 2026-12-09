@@ -89,10 +89,14 @@ def load_run(run=RUN):
         # from repair/r15-mapping 2afa817: recorded coal, hydro and gas in MWh (System GHG Emissions written)
         m["tot_gwh"] = (m[C_COAL] + m[C_WATER] + m[C_GAS]) / 1000.0
         m["hydro_gwh"] = m[C_WATER] / 1000.0
+        # R21 (4 Dec 2026, Angela): the state's emissions are System GHG Emissions (recorded generation x emission
+        # factors, before network losses); tot_t = consumption x k1 adds the losses a second time (T is generation)
+        m["sys_t"] = m[C_SYS]
     else:
         # up to v0.3.4 / dc9d8a0: total consumption - hydro under Coal, hydro under Water (GWh)
         m["tot_gwh"] = m[C_COAL] + m[C_WATER]
         m["hydro_gwh"] = m[C_WATER]
+        m["sys_t"] = np.nan  # not written up to v0.3.4 / dc9d8a0
     m["intensity"] = m[C_GHG] / (m[C_CONS] / 1000.0)  # t CO2-e per MWh delivered to households
     return m, y
 
@@ -103,7 +107,8 @@ def yearly(m, y):
         "consumption_gwh": g.tot_gwh.sum(),
         "hydro_gwh": g.hydro_gwh.sum(),
         "tariff_real2019_ckwh": y[C_TAR],
-        "total_emissions_mt": g.tot_t.sum() / 1e6,
+        "total_emissions_mt": g.tot_t.sum() / 1e6,  # consumption x k1: network losses counted twice (R21)
+        "generation_emissions_mt": g.sys_t.sum(min_count=1) / 1e6,  # System GHG Emissions, the state's total (R21)
         "residential_emissions_mt": g.res_t.sum() / 1e6,
         "consumption_kwh_per_household": y[C_CONS],
         "emissions_t_per_household": y[C_GHG],
@@ -160,6 +165,7 @@ def decade_table(s):
             "tariff_min_real2019_ckwh": d.tariff_min_real2019_ckwh.mean(),
             "tariff_max_real2019_ckwh": d.tariff_max_real2019_ckwh.mean(),
             "total_emissions_mt": d.total_emissions_mt.mean(),
+            "generation_emissions_mt": d.generation_emissions_mt.mean(),
             "residential_emissions_mt": d.residential_emissions_mt.mean(),
             "households_january": d.households_january.mean(),
             "residential_share": d.residential_share.mean(),
@@ -168,12 +174,12 @@ def decade_table(s):
     t = pd.DataFrame(rows)
     t.to_csv(os.path.join(OUT, "mapping_table.csv"), index=False, float_format="%.4f")
     md = ["| Decade | Years (count) | Consumption per household (kWh/yr) | Tariff AVG [MIN-MAX] (real 2019 c/kWh) | "
-          "Total emissions (Mt CO2-e/yr) | Residential emissions (Mt CO2-e/yr) | Households (1 January, count) | "
-          "Residential share (fraction, mean; range) |", "|---|---|---|---|---|---|---|---|"]
+          "Total emissions, generation before network losses (Mt CO2-e/yr) | Residential emissions (Mt CO2-e/yr) | "
+          "Households (1 January, count) | Residential share of generation into the network (fraction, mean; range) |", "|---|---|---|---|---|---|---|---|"]
     for r in rows:
         md.append(f"| {r['decade']} | {r['years']} | {r['consumption_kwh_per_household']:,.0f} | "
                   f"{r['tariff_real2019_ckwh']:.1f} [{r['tariff_min_real2019_ckwh']:.1f}-"
-                  f"{r['tariff_max_real2019_ckwh']:.1f}] | {r['total_emissions_mt']:.1f} | "
+                  f"{r['tariff_max_real2019_ckwh']:.1f}] | {r['generation_emissions_mt']:.1f} | "
                   f"{r['residential_emissions_mt']:.1f} | {r['households_january']:,.0f} | "
                   f"{r['residential_share']:.3f}; {r['residential_share_range']} |")
     return t, "\n".join(md)

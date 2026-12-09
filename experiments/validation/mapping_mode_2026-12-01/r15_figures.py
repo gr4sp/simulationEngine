@@ -76,8 +76,9 @@ def article_figure(s, name="public_regime_article"):
     (the caption is in the article); the tariff line labelled "AVG of the year's tariffs"; one-line y labels with
     units; thousands separators on consumption. Depression band, 1927 line and MIN-MAX band kept. The emissions and
     consumption panels hold one series each, so they have no legend (the y label names it).
-    Total emissions = consumption x k1, with network losses (r15_mapping.load_run; r15/verification.md: 1.064-1.092
-    times System GHG Emissions, which is before losses)."""
+    Total emissions = System GHG Emissions, recorded generation x emission factors before network losses (R21, Angela,
+    4 Dec 2026). Up to 4 Dec the panel showed consumption x k1, 1.064-1.092 times higher: the consumption input is
+    generation entering the network, so k1 added the losses a second time (r21/r21_options.md)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -86,7 +87,7 @@ def article_figure(s, name="public_regime_article"):
     thousands = FuncFormatter(lambda v, _: f"{v:,.0f}")
     fig, ax = plt.subplots(3, 1, figsize=(7.5, 8.2), sharex=True, constrained_layout=True)
     panels = [("tariff_real2019_ckwh", "Tariff (real 2019 c/kWh, log scale)", "#c0392b"),
-              ("total_emissions_mt", "Total emissions (Mt CO$_2$-e)", "#7f4f24"),
+              ("generation_emissions_mt", "Total emissions (Mt CO$_2$-e)", "#7f4f24"),
               ("consumption_gwh", "Consumption (GWh)", "#1f5f8b")]
     for i, (a, (col, lab, colr)) in enumerate(zip(ax, panels)):
         a.axvspan(1929.5, 1933.5, color="0.85", lw=0, label="Great Depression (1930-1933)" if i == 0 else None)
