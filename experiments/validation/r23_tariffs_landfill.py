@@ -3,7 +3,7 @@ replacing the "Baseline Tariff dummy" rows 1876-1883) and of the landfill emissi
 "Landfill Gas" and "Landfill Methane / Landfill Gas", before: Default 0.023).
 
 Runs (seed 1, classes of v0.3.5 = this branch's src, DB-2021-8-21 + consumption_aes_vic on the PG18 service), in
-experiments/validation/r23_tariffs_landfill_2026-12-09/:
+experiments/validation/r23_tariffs_landfill_2026-12-09/ (local only: run outputs and tables are not committed):
   map_before  mapping mode 1920-2000, VIC.yaml of 36ef3a7, dummy tariff rows
   map_lf      mapping mode, landfill keys, dummy tariff rows
   map_all     mapping mode, landfill keys, SECV tariff rows

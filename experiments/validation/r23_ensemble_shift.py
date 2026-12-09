@@ -5,7 +5,7 @@ Checked first (seeds 2 and 42 rerun on this branch's settings and DB, compared w
 landfill factor 0.062 instead of 0.023 on off-market landfill units that run at their capacity factor.
 So the rerun's outputs are ensemble_2026-11-28 plus that fixed shift. This script builds that shifted ensemble from the
 local run folders of ensemble_2026-11-28 (shift taken from r23_tariffs_landfill_2026-12-09 base_before -> base_all,
-seed 1), runs seed_ensemble.py on it (no model run: every seed is "done before") and lists the summary cells that change
+seed 1; that folder is local only), runs seed_ensemble.py on it (no model run: every seed is "done before") and lists the summary cells that change
 at two decimals.
 
 Usage: python experiments/validation/r23_ensemble_shift.py OUT_DIR [ENSEMBLE_DIR]
