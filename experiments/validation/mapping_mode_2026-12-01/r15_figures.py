@@ -13,6 +13,8 @@ Tariff MIN-MAX band: the rows active on 1 January (as r15_mapping.check_tariff),
 turned from pence into cents (x 5/6), as the fixed model does.
 
 Usage: python experiments/validation/mapping_mode_2026-12-01/r15_figures.py
+       python experiments/validation/mapping_mode_2026-12-01/r15_figures.py --article RUN_DIR OUT_DIR
+         (v0.3.6) the article figure only, from a run of mapping_mode_run.py (export_inputs.py first)
 Writes r15/public_regime_fixed.pdf/.png (the R15 figure from the fixes + AES run), r15/public_regime_article.pdf/.png
 (its article version, R18 point 3: no title, one-line y labels), r15/pre_post_aes.pdf/.png,
 r15/pre_post_aes_1985_1998.pdf/.png, r15/pre_post_aes.csv and r15/pre_post_aes.md.
@@ -231,5 +233,25 @@ def main():
     print("\n".join(L))
 
 
+def article_only(run_dir, out_dir):
+    """v0.3.6: the article figure (article_figure) from one run of mapping_mode_run.py, with the tariff MIN-MAX band of
+    the exported tariff rows (export_inputs.py first). Writes OUT_DIR/public_regime_article.pdf/.png."""
+    global OUT
+    m, y = rm.load_run(os.path.join(run_dir, "csv", "VIC"))
+    s = rm.yearly(m, y)
+    band = tariff_band()
+    s["tariff_min_real2019_ckwh"] = band["min"]
+    s["tariff_max_real2019_ckwh"] = band["max"]
+    print(f"tariff AVG recomputed vs the run, largest difference: "
+          f"{(s.tariff_real2019_ckwh - band['avg']).abs().max():.2e} c/kWh")
+    os.makedirs(out_dir, exist_ok=True)
+    OUT = out_dir
+    article_figure(s)
+
+
 if __name__ == "__main__":
-    main()
+    if "--article" in sys.argv:
+        i = sys.argv.index("--article")
+        article_only(os.path.abspath(sys.argv[i + 1]), os.path.abspath(sys.argv[i + 2]))
+    else:
+        main()

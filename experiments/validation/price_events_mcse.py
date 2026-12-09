@@ -8,7 +8,8 @@ Digits rule (Angela, 30 Nov 2026): MCSE of the median (bootstrap over the seeds,
 default_rng(20261128) per number) below one unit of the last printed digit; the percentiles take the same digit.
 Interaction = joint effect minus the sum of the two single effects, seed by seed.
 
-Usage: python price_events_mcse.py BASE_DIR EVENTS_DIR OLD_EVENTS_DIR
+Usage: python price_events_mcse.py BASE_DIR EVENTS_DIR [OLD_EVENTS_DIR]
+  OLD_EVENTS_DIR omitted (v0.3.6): the comparison columns repeat EVENTS_DIR (change 0)
   writes EVENTS_DIR/price_events_mcse.md and price_events_mcse.csv
 """
 import os, sys
@@ -41,7 +42,8 @@ def monthly_price(run):
 
 
 def main():
-    base_dir, ev_dir, old_dir = sys.argv[1:4]
+    base_dir, ev_dir = sys.argv[1:3]
+    old_dir = sys.argv[3] if len(sys.argv) > 3 else ev_dir  # v0.3.6: without it the "v0.3.3" columns repeat the new
     new = pd.read_csv(os.path.join(ev_dir, "price_events.csv"))
     old = pd.read_csv(os.path.join(old_dir, "price_events.csv"))
     rows = []

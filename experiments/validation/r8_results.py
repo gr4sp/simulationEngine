@@ -16,7 +16,7 @@ Inputs, all written by committed scripts:
 Record: AEMO VIC1 monthly prices and OpenNEM generation by fuel (validation_statistics.load_price_comparator,
 load_inputs), as in the article's tables.
 
-Usage: python experiments/validation/r8_results.py [BASE_DIR=experiments/validation/ensemble_2026-11-28]
+Usage: python experiments/validation/r8_results.py [BASE_DIR=experiments/validation/ensemble_2026-11-28] [R8_ROOT=experiments/validation/r8_lcoe_2026-12-02]
 Writes r8_lcoe_2026-12-02/r8_results.md and r8_results_*.csv.
 """
 import os
@@ -67,6 +67,9 @@ def stat(X, k, ind, metric):
 
 def main():
     base = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(HERE, "ensemble_2026-11-28")
+    global R8
+    if len(sys.argv) > 2:
+        R8 = os.path.abspath(sys.argv[2])  # v0.3.6: OUT_ROOT of r8_lcoe.py make (and check: check_s1/ logs)
     dirs = {"base": base, "L1": os.path.join(R8, "L1"), "L2": os.path.join(R8, "L2")}
     X = load(dirs)
     V = ["base", "L1", "L2"]

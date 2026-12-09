@@ -27,9 +27,11 @@ interchangeable.
 `../notebookGr4sp/ema_gr4sp_SOBOL_ABY.ipynb` loads that archive, runs
 `SALib.analyze.sobol` per analysis year, and writes the median across years from
 the 2019 base year onward to
-`../notebookGr4sp/outputs/data/SOBOL__median_sensitivity_Indices.xlsx`. That
-workbook is committed, so this script reproduces the figure without the 589 MB
-archive.
+`../notebookGr4sp/outputs/data/SOBOL__median_sensitivity_Indices.xlsx`. Since
+v0.3.6 that workbook is not committed: tag `v0.1-article` holds it, and
+`python ../simulationData/fetch_results.py --all SOBOL__median` downloads it from
+Zenodo (record 22172036) into `../simulationData/`; copy it to the path above. The
+script then reproduces the figure without the 589 MB archive.
 
 ## What it plots
 
