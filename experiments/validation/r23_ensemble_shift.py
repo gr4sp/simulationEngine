@@ -8,7 +8,8 @@ local run folders of ensemble_2026-11-28 (shift taken from r23_tariffs_landfill_
 seed 1), runs seed_ensemble.py on it (no model run: every seed is "done before") and lists the summary cells that change
 at two decimals.
 
-Usage: python experiments/validation/r23_ensemble_shift.py OUT_DIR   (needs ensemble_2026-11-28/run_s*/ locally)
+Usage: python experiments/validation/r23_ensemble_shift.py OUT_DIR [ENSEMBLE_DIR]
+  ENSEMBLE_DIR: the folder holding ensemble_2026-11-28's run_s*/ (untracked; default this folder's ensemble_2026-11-28)
 """
 import os
 import shutil
@@ -25,6 +26,7 @@ COLS = ["GHG Emissions (tCO2-e) per household", "System GHG Emissions (tCO2-e)"]
 
 def main():
     out = sys.argv[1]
+    e = sys.argv[2] if len(sys.argv) > 2 else E
     for sub in ("settings", "cls"):
         os.makedirs(os.path.join(out, sub), exist_ok=True)
     delta = {}
@@ -35,7 +37,7 @@ def main():
         d[~(a[t].astype(str) >= "1999")] = 0
         delta[kind] = d.values
     for s in range(1, 101):
-        src, dst = os.path.join(E, f"run_s{s}", "csv", "VIC"), os.path.join(out, f"run_s{s}", "csv", "VIC")
+        src, dst = os.path.join(e, f"run_s{s}", "csv", "VIC"), os.path.join(out, f"run_s{s}", "csv", "VIC")
         os.makedirs(dst, exist_ok=True)
         shutil.copy(os.path.join(src, f"VICSimDataMonthlyPrices_seed_{s}.csv"), dst)
         for kind in ("YearSummary", "MonthlySummary"):
