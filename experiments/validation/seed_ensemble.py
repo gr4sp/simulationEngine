@@ -85,7 +85,7 @@ def stats_for(out, seed):
 
 
 def main():
-    out = sys.argv[1]
+    out = os.path.abspath(sys.argv[1])  # java runs inside each run folder: the class path must be absolute
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 100
     par = int(sys.argv[3]) if len(sys.argv) > 3 else 10
     os.makedirs(out, exist_ok=True)
