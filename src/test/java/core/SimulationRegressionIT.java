@@ -96,6 +96,7 @@ public class SimulationRegressionIT {
                 + "To run it, restore the snapshot into another database and point the suite at it:\n"
                 + "  createdb gr4spdb_ref && pg_restore -d gr4spdb_ref backupDB/DB-2021-8-21.sql\n"
                 + "  psql -d gr4spdb_ref -f scripts/data/consumption_aes_vic.sql\n"
+                + "  psql -d gr4spdb_ref -f scripts/data/tariffshistoric_secv_1991_1998.sql\n"
                 + "  ./gradlew test -Dgr4sp.db.url=\"jdbc:postgresql://localhost:5432/gr4spdb_ref?user=postgres\"");
 
         Gr4spSim sim = new Gr4spSim(SEED);

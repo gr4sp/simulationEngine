@@ -113,6 +113,7 @@ A correct fresh installation runs **46 tests across 10 classes, with none skippe
 > ```bash
 > createdb gr4spdb_ref && pg_restore -d gr4spdb_ref backupDB/DB-2021-8-21.sql
 > psql -d gr4spdb_ref -f scripts/data/consumption_aes_vic.sql
+> psql -d gr4spdb_ref -f scripts/data/tariffshistoric_secv_1991_1998.sql
 > ./gradlew test -Dgr4sp.db.url="jdbc:postgresql://localhost:5432/gr4spdb_ref?user=postgres"
 > ```
 
@@ -229,7 +230,7 @@ results move:
 |---|---|
 | **Code** | the tagged release for the article (see [Citing GR4SP](#citing-gr4sp)) |
 | **Settings** | `simulationSettings/VIC.yaml`, unmodified |
-| **Database** | `backupDB/DB-2021-8-21.sql` plus the table `consumption_aes_vic` (`scripts/data/consumption_aes_vic.sql`, from v0.3.5), both loaded by `setup.ps1` / `setup.sh` |
+| **Database** | `backupDB/DB-2021-8-21.sql` plus the table `consumption_aes_vic` (`scripts/data/consumption_aes_vic.sql`, from v0.3.5) and the SECV tariffs 1991-1998 (`scripts/data/tariffshistoric_secv_1991_1998.sql`, after v0.3.5), all loaded by `setup.ps1` / `setup.sh`; the same content as the dump DB-2026-12-09 (branch `release/database-2026-12-09`) |
 
 > ⚠️ **Do not refresh the database before reproducing.** The scripts under `scripts/data/`
 > ([Updating Victorian Electricity Data](#updating-victorian-electricity-data)) overwrite

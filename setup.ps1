@@ -124,6 +124,12 @@ try {
     & $psql -U postgres -d gr4spdb -v ON_ERROR_STOP=1 -q -f scripts\data\consumption_aes_vic.sql
     if ($LASTEXITCODE -ne 0) { throw "Could not load scripts\data\consumption_aes_vic.sql" }
     Write-OK "Added table consumption_aes_vic (scripts\data\consumption_aes_vic.sql)"
+
+    # R23 (9 Dec 2026): SECV residential tariffs 1991-1998 replace the dummy rows of tariffshistoric (1994-1998 hold the
+    # 13 July 1993 schedule, the last before the restructuring of the sector)
+    & $psql -U postgres -d gr4spdb -v ON_ERROR_STOP=1 -q -f scripts\data\tariffshistoric_secv_1991_1998.sql
+    if ($LASTEXITCODE -ne 0) { throw "Could not load scripts\data\tariffshistoric_secv_1991_1998.sql" }
+    Write-OK "Tariffs 1991-1998 entered (scripts\data\tariffshistoric_secv_1991_1998.sql)"
 } finally {
     $env:PGPASSWORD = ""
 }
