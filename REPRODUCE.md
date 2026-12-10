@@ -58,9 +58,13 @@ Census inputs are committed in `experiments/assesmentData/` (the `build_*.py` sc
 `experiments/energyVulnerability/` rebuild them from the ABS downloads). From the ensemble of step 1:
 
 1. `python experiments/energyVulnerability/ev_headline.py $O/ensemble/run_s42/csv/VIC/VICSimDataYearSummary_seed_42.csv $O/eva/ev_s42.csv`,
-   the same for seeds 7 and 99, and with `--recorded-tariff` for the comparison on recorded tariffs.
-2. `python experiments/energyVulnerability/eva_diagnosis.py experiments/energyVulnerability/step7 RUN_CSV:EV_CSV ...`
-   (seed 42 first; the other seeds give the range).
+   the same for seeds 7 and 99, and for the comparison on recorded tariffs the seed-42 command again with output
+   `$O/eva/ev_s42_recorded.csv` and `--recorded-tariff` at the end.
+2. `python experiments/energyVulnerability/eva_diagnosis.py experiments/energyVulnerability/step7 RUN_CSV:EV_CSV ...`, with
+   RUN_CSV = the run's year summary and EV_CSV = the `ev_headline.py` output for it
+   (seed 42 first; the other seeds give the range). For the comparison on recorded tariffs:
+   `python experiments/energyVulnerability/eva_diagnosis.py --recorded-tariff experiments/energyVulnerability/step7 $O/eva/ev_s42_recorded_recorded_tariff_run.csv:$O/eva/ev_s42_recorded.csv`
+   (the run file is the copy `ev_headline.py --recorded-tariff` writes next to its output).
 3. `python experiments/energyVulnerability/ev_figure.py --repaired $O/figures`. The heatmap
    (`ev_heatmap_figure.py --repaired`) reads tables written by `notebookGr4sp/gr4sp_energy_vulnerability_IMAP.ipynb`.
 
