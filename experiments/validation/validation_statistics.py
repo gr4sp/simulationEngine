@@ -214,7 +214,9 @@ def series(year, month, ghge, opennem, tariffs):
         ghge_total = (year["GHG Emissions (tCO2-e) per household"]
                       * year["Number of Domestic Consumers (households)"] / 1e6 / 0.3)
     ghge_observed = ghge[ghge.index > 1997]["Hist_GHGE_MtCO2e"].values
-    full_ghge = ghge_total.iloc[:-32].values > 0
+    # Simulation-mode years only: from v0.3.5 mapping mode also writes System GHG Emissions for 1998 (R15), which is
+    # the spin-up year, not part of the validation (release runs of v0.3.6, 10 Dec 2026)
+    full_ghge = (ghge_total.iloc[:-32].values > 0) & (np.arange(1998, 1998 + len(ghge_total) - 32) >= 1999)
     monthly = monthly_prices(month)
     return {
         "Wholesale price (monthly)": (
