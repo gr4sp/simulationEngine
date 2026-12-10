@@ -12,7 +12,9 @@ into `experiments/validation/out/` (ignored by git); any other folder works if t
    can be restored instead. Do not run the refresh scripts of `scripts/data/` before reproducing (README).
 2. Build: `./gradlew build` (or `./gradlew compileJava copyRuntimeLibs processResources`).
 3. Python 3.10+ with `numpy`, `pandas`, `matplotlib`, `scipy`, `openpyxl`, `pyyaml`; `psql` on the PATH or in `PG_BIN`
-   for the scripts that read the database.
+   for the scripts that read the database. Section 4 (energy vulnerability) also needs the packages of
+   `experiments/notebookGr4sp/requirements.txt` (`seaborn`, `statsmodels`, `scikit-learn`, `SALib`, ...): it imports the
+   vendored `experiments/EMAworkbench`.
 4. Check the installation: `./gradlew test` (the regression test compares seed 42, 1998-2030, with
    `src/test/resources/regression/`).
 
