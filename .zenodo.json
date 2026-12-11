@@ -10,7 +10,7 @@
       "orcid": "0000-0003-4558-6423"
     }
   ],
-  "description": "Agent-based simulation of the Victorian electricity system (Australia): the public regime 1920-1998 (mapping mode) and the 1999-2019 validation against the historical record. This release is the model version described in the methods article (in preparation). v0.3.6 (December 2026) sources the remaining inputs: the SECV tariffs 1991-1998 from the SECV annual reports (1994-1998 hold the 13 July 1993 schedule until the spot market; scripts/data/tariffshistoric_secv_1991_1998.sql), the landfill emission factor 0.062 t CO2-e/MWh (AEMO CDEII, NGA 2018) under the landfill fuel names the database uses, the emission-factor source of every fuel type in simulationSettings/VIC.yaml, and the energy-vulnerability indicators in real January 2019 dollars. Simulation-mode wholesale prices are unchanged; system emissions rise by 0.001-0.010 Mt CO2-e a year from 1999. The release holds the model, its settings, input data and scripts only: no run outputs, tables or figures. REPRODUCE.md gives the commands that regenerate every result the article reports (the 100-seed base case and its validation statistics, mapping mode, the price-event and offer-rule sensitivities, energy vulnerability). The input database is DB-2021-8-21 plus scripts/data/consumption_aes_vic.sql and scripts/data/tariffshistoric_secv_1991_1998.sql, applied by setup.ps1 / setup.sh; the same content is archived as the dump DB-2026-12-09. Outputs of earlier versions are in the release v0.3.5 (10.5281/zenodo.24765244) and the dataset 10.5281/zenodo.4667996.",
+  "description": "Agent-based simulation of the Victorian electricity system (Australia): the public regime 1920-1998 (mapping mode) and the 1999-2019 validation against the historical record. This release is the model version described in the methods article (in preparation). v0.3.6 (December 2026) sources the remaining inputs: the SECV tariffs 1991-1998 from the SECV annual reports (1994-1998 hold the 13 July 1993 schedule until the spot market; scripts/data/tariffshistoric_secv_1991_1998.sql), the landfill emission factor 0.062 t CO2-e/MWh (AEMO CDEII, NGA 2018) under the landfill fuel names the database uses, the emission-factor source of every fuel type in simulationSettings/VIC.yaml, and the energy-vulnerability indicators in real January 2019 dollars. Simulation-mode wholesale prices are unchanged; system emissions rise by 0.001-0.010 Mt CO2-e a year from 1999. The release holds the model, its settings, input data and scripts only: no run outputs, tables or figures. REPRODUCE.md gives the commands that regenerate every result the article reports (the 100-seed base case and its validation statistics, mapping mode, the price-event and offer-rule sensitivities, energy vulnerability). The input database is DB-2021-8-21 plus scripts/data/consumption_aes_vic.sql and scripts/data/tariffshistoric_secv_1991_1998.sql, applied by setup.ps1 / setup.sh; the same content is archived as the dump DB-2026-12-09 (10.5281/zenodo.25080233). Outputs of earlier versions are in the release v0.3.5 (10.5281/zenodo.24765244) and the dataset 10.5281/zenodo.4667996.",
   "license": "MIT",
   "keywords": [
     "Energy",
@@ -21,6 +21,12 @@
     "Simulation"
   ],
   "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25080233",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    },
     {
       "identifier": "10.5281/zenodo.4667996",
       "relation": "isSupplementedBy",

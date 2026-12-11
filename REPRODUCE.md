@@ -8,8 +8,8 @@ into `experiments/validation/out/` (ignored by git); any other folder works if t
 
 1. Database: `setup.ps1` (Windows) or `setup.sh` loads `backupDB/DB-2021-8-21.sql` and adds the table
    `consumption_aes_vic` (`scripts/data/consumption_aes_vic.sql`) and the SECV tariffs 1991-1998
-   (`scripts/data/tariffshistoric_secv_1991_1998.sql`). This is the content of the dump DB-2026-12-09 (Zenodo), which
-   can be restored instead. Do not run the refresh scripts of `scripts/data/` before reproducing (README).
+   (`scripts/data/tariffshistoric_secv_1991_1998.sql`). This is the content of the dump DB-2026-12-09 (Zenodo,
+   10.5281/zenodo.25080233), which can be restored instead (PostgreSQL 18 tools). Do not run the refresh scripts of `scripts/data/` before reproducing (README).
 2. Build: `./gradlew build` (or `./gradlew compileJava copyRuntimeLibs processResources`).
 3. Python 3.10+ with `numpy`, `pandas`, `matplotlib`, `scipy`, `openpyxl`, `pyyaml`; `psql` on the PATH or in `PG_BIN`
    for the scripts that read the database. Section 4 (energy vulnerability) also needs the packages of

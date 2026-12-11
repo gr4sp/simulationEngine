@@ -230,7 +230,7 @@ results move:
 |---|---|
 | **Code** | the tagged release for the article (see [Citing GR4SP](#citing-gr4sp)) |
 | **Settings** | `simulationSettings/VIC.yaml`, unmodified |
-| **Database** | `backupDB/DB-2021-8-21.sql` plus the table `consumption_aes_vic` (`scripts/data/consumption_aes_vic.sql`, from v0.3.5) and the SECV tariffs 1991-1998 (`scripts/data/tariffshistoric_secv_1991_1998.sql`, from v0.3.6), all loaded by `setup.ps1` / `setup.sh`; the same content as the dump DB-2026-12-09 (branch `release/database-2026-12-09`) |
+| **Database** | `backupDB/DB-2021-8-21.sql` plus the table `consumption_aes_vic` (`scripts/data/consumption_aes_vic.sql`, from v0.3.5) and the SECV tariffs 1991-1998 (`scripts/data/tariffshistoric_secv_1991_1998.sql`, from v0.3.6), all loaded by `setup.ps1` / `setup.sh`; the same content as the dump DB-2026-12-09 ([10.5281/zenodo.25080233](https://doi.org/10.5281/zenodo.25080233)) |
 
 > ⚠️ **Do not refresh the database before reproducing.** The scripts under `scripts/data/`
 > ([Updating Victorian Electricity Data](#updating-victorian-electricity-data)) overwrite
@@ -315,9 +315,15 @@ The script skips files already present, so it is safe to re-run. Fetching only t
 
 **Input database.** `backupDB/DB-2021-8-21.sql` is the dump the setup scripts restore; from `v0.3.5` they add
 `scripts/data/consumption_aes_vic.sql` and from `v0.3.6` `scripts/data/tariffshistoric_secv_1991_1998.sql`. The
-result equals the dump DB-2026-12-09 (MD5 `b2592d27bcb21827fac0def9f141bf9f`; branch `release/database-2026-12-09`,
-which holds the dump, its build script and a table-by-table check). Both dumps go to their own Zenodo record, as two
-versions: 2021-08-21 (read by `v0.1-article` to `v0.3.5`) and 2026-12-09 (read by `v0.3.6`). DOI: *pending upload*.
+result equals the dump DB-2026-12-09 (MD5 `b2592d27bcb21827fac0def9f141bf9f`), which can be restored instead. Both
+dumps are archived in their own Zenodo record (concept DOI [10.5281/zenodo.25079695](https://doi.org/10.5281/zenodo.25079695)),
+as two versions:
+
+| Version | DOI | Read by | Files |
+|---|---|---|---|
+| 2021-08-21 | [10.5281/zenodo.25079696](https://doi.org/10.5281/zenodo.25079696) | `v0.1-article` to `v0.3.5` (`v0.3.5` adds `consumption_aes_vic.sql`) | the dump (MD5 `2097fdb5d92f7b5f4dd9866aa9175e04`) and its README |
+| 2026-12-09 | [10.5281/zenodo.25080233](https://doi.org/10.5281/zenodo.25080233) | `v0.3.6` | the dump, its README, the two SQL scripts, `build_dump.py` and the table-by-table check |
+
 `backupDB/DB-2020-12-14.sql` is the dump of record 10.5281/zenodo.4667997 (version 1.0 below, same MD5); it differs
 from DB-2021-8-21 in `tariffshistoric` (`average_dckwh`, 1998-2019) and in 14 re-dated rows of
 `total_demand_halfhour` (1999-2010), and the model reads both tables, so do not use it to reproduce a release.

@@ -62,9 +62,14 @@ identifiers:
     value: 10.5281/zenodo.24487969
     description: All versions (concept DOI)
 # Earlier scenario and sensitivity outputs (dataset, not this code): 10.5281/zenodo.4667996
-# Input database (DB-2021-8-21, DB-2026-12-09): own Zenodo record, DOI added once Angela uploads it
-# (release/database_2026-12-09/UPLOAD.md on branch release/database-2026-12-09).
 references:
+  - type: dataset
+    title: 'GR4SP Victoria Electricity System: input database (21 August 2021 plus AES consumption 1990-1998 and SECV tariffs 1991-1998, 9 December 2026)'
+    authors:
+      - given-names: Angela Maria
+        family-names: Rojas Arevalo
+    version: '2026-12-09'
+    doi: 10.5281/zenodo.25080233
   - type: dataset
     title: 'GR4SP Suite: Additional Data and Simulation Results'
     authors:
