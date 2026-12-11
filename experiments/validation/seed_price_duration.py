@@ -138,7 +138,7 @@ def main():
         # python seed_price_duration.py record OUT: only the recorded side (record_halfhour_years.csv), no runs
         record_years(record()[1]).to_csv(os.path.join(sys.argv[2], "record_halfhour_years.csv"), index=False)
         return
-    ens, out = sys.argv[1], sys.argv[2]
+    ens, out = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])  # java runs inside each run folder
     n = int(sys.argv[3]) if len(sys.argv) > 3 else 100
     par = int(sys.argv[4]) if len(sys.argv) > 4 else 10
     tmp = os.path.join(ens, "pdc_tmp")

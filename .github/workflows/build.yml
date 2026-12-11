@@ -70,6 +70,9 @@ jobs:
           # 2021 dump; setup.ps1 / setup.sh add it the same way.
           psql -d gr4spdb -v ON_ERROR_STOP=1 -q -f scripts/data/consumption_aes_vic.sql
           test "$(psql -d gr4spdb -tAc 'SELECT count(*) FROM consumption_aes_vic;')" -eq 108
+          # R23: SECV tariffs 1991-1998 (the regression baseline's 1998 Avg Tariff reads them). setup.ps1 / setup.sh
+          # apply the same script; the result equals the dump DB-2026-12-09.
+          psql -d gr4spdb -v ON_ERROR_STOP=1 -q -f scripts/data/tariffshistoric_secv_1991_1998.sql
 
       - name: Make gradlew executable
         run: chmod +x gradlew

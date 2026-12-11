@@ -31,10 +31,13 @@ RUNS = {"v0.3.4": os.path.join(HERE, "v0.3.4"),
         "gas_any": fx.run("gas_any", "gas"),
         "gas_any_aes": fx.run("gas_any_aes", "gas", cls="cls_aes", settings="settings_aes")}
 STEPS = [("pence to cents", "v0.3.4", "gas_exact", {"tariff"}),
-         ("coal counted once", "v0.3.4", "gas_exact", {"emissions", "consumption"}),
+         ("coal counted once", "v0.3.4", "gas_exact", {"emissions", "residential", "consumption"}),
          ("gas matched", "gas_exact", "gas_any", None),
          ("AES 1990-1998", "gas_any", "gas_any_aes", None)]
 METRICS = {"emissions": ("total_emissions_mt", "Total emissions", "Mt CO2-e/yr", 2),
+           # R21 (4 Dec 2026): household (delivered) consumption x k1, the quantity the repairs act on and the article
+           # keeps; total emissions above are consumption x k1, which counts network losses twice (r21/r21_options.md)
+           "residential": ("residential_emissions_mt", "Residential emissions", "Mt CO2-e/yr", 2),
            "tariff": ("tariff_real2019_ckwh", "Tariff AVG", "real 2019 c/kWh", 1),
            "consumption": ("consumption_gwh", "Consumption", "GWh/yr", 0)}
 

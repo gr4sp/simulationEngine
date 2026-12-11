@@ -14,7 +14,9 @@ Inputs (r15/inputs/): the database exports of r15_mapping.py --from-db and r15_e
 and consumption_aes_VIC.csv (copied from the run's settings, = simulationSettings/consumption_aes_VIC.csv of dc9d8a0),
 which replaces total, brown coal, hydro and gas of 1990-1998 as LoadData.historicConsumptionOverride does.
 
-Usage: python experiments/validation/mapping_mode_2026-12-01/r15_final.py
+Usage: python experiments/validation/mapping_mode_2026-12-01/r15_final.py [--run RUN_DIR]
+  --run RUN_DIR  (v0.3.6) check a run of mapping_mode_run.py instead of r15_fixes/release; export the inputs first
+                 (export_inputs.py)
 Writes r15/final/: yearly_series.csv, mapping_table.csv, checks_tariff.csv, checks_aggregation.csv,
 emissions_check.csv (monthly), emissions_by_year.csv, worked_years.csv, checks.md.
 """
@@ -33,7 +35,12 @@ import r15_fixes as fx  # noqa: E402  hand_k1(), FUELS, GAS_COLS
 import r15_mapping as rm  # noqa: E402  load_run(), yearly(), decade_table(), check_aggregation()
 
 warnings.filterwarnings("ignore", "This pattern is interpreted as a regular expression")
-RUN = fx.run("release", "gas", cls="cls_release", settings="settings_release")
+if "--run" in sys.argv:
+    # v0.3.6: a run of mapping_mode_run.py; the settings the checks read are the run's copy
+    RUN = os.path.abspath(sys.argv[sys.argv.index("--run") + 1])
+    em.SET = os.path.join(RUN, "simulationSettings")
+else:
+    RUN = fx.run("release", "gas", cls="cls_release", settings="settings_release")
 INP = os.path.join(HERE, "r15", "inputs")
 OUT = os.path.join(HERE, "r15", "final")
 FIRST, LAST = rm.FIRST, rm.LAST
@@ -251,11 +258,16 @@ def main():
          "## Point 2: decade table", "",
          "Each decade value is the mean of the yearly values of the years shown (the 1990s stop at 1998). Yearly values: "
          "consumption per household and emissions are sums of the 12 months; the tariff is the year's value (the same in "
-         "every month); households are the January count. Total emissions = sum over months of (emissions per household "
-         "x households / residential share); residential emissions = sum over months of (emissions per household x "
-         "households).", "", tmd, "",
-         f"- Total emissions computed instead as consumption x k1 (months summed): largest yearly difference to the table's "
-         f"method {(s.total_emissions_k1_mt - s.total_emissions_mt).abs().max():.2e} Mt CO2-e.",
+         "every month); households are the January count. Total emissions = `System GHG Emissions` summed over the "
+         "months: recorded generation by fuel x emission factors, before network losses (R21, Angela, 4 Dec 2026; up to "
+         "then consumption x k1, which counts the losses twice as the consumption input is generation entering the "
+         "network); residential emissions = sum over months of (emissions per household x households), i.e. household "
+         "(delivered) consumption x k1. The residential share is residential consumption / generation into the network.",
+         "", tmd, "",
+         f"- Consumption x k1 (months summed) against emissions per household x households / share: largest yearly "
+         f"difference {(s.total_emissions_k1_mt - s.total_emissions_mt).abs().max():.2e} Mt CO2-e. Consumption x k1 / "
+         f"`System GHG Emissions`: {(s.total_emissions_mt / s.generation_emissions_mt).min():.3f} to "
+         f"{(s.total_emissions_mt / s.generation_emissions_mt).max():.3f} (the losses counted twice; not used).",
          "- Residential share: configuration key `domesticConsumptionPercentage: 0.3` (VIC.yaml, `consumers` block; "
          "comment: \"Percentage of Total Consumption that corresponds to residential consumption\"). Present in the first "
          "commit of the repository (6dbb43d, 6 Sep 2022) with no source in the comment, the git history or INPUTS.md: an "

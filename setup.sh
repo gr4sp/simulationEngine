@@ -126,6 +126,11 @@ ok "Database restored from backupDB/DB-2021-8-21.sql"
 "$PSQL" -U postgres -d gr4spdb -v ON_ERROR_STOP=1 -q -f scripts/data/consumption_aes_vic.sql
 ok "Added table consumption_aes_vic (scripts/data/consumption_aes_vic.sql)"
 
+# R23 (9 Dec 2026): SECV residential tariffs 1991-1998 replace the dummy rows of tariffshistoric (1994-1998 hold the
+# 13 July 1993 schedule, the last before the restructuring of the sector)
+"$PSQL" -U postgres -d gr4spdb -v ON_ERROR_STOP=1 -q -f scripts/data/tariffshistoric_secv_1991_1998.sql
+ok "Tariffs 1991-1998 entered (scripts/data/tariffshistoric_secv_1991_1998.sql)"
+
 unset PGPASSWORD
 
 # --- Step 7: Validate ---

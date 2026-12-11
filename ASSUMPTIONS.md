@@ -9,8 +9,8 @@ Words used here:
 - **constructed**: derived from sourced data by a stated rule (an interpolation, an extension);
 - **assumed**: chosen with no source; it should be varied in the sensitivity runs;
 - **unsourced**: no source or record found;
-- **inactive**: read by the code but without effect in the base case (after the R3 repairs; see
-  `experiments/sensitivity/PARAMETER_AUDIT_R3.md`).
+- **inactive**: read by the code but without effect in the base case (after the R3 repairs; parameter audit R3, kept
+  in the local notes since v0.3.6).
 
 ## 1. The settings register
 
@@ -63,7 +63,7 @@ Nothing open from this review: the residential share comes from the record since
 ## 3. Assumptions register
 
 Varied: whether the sensitivity designs vary the assumption. "Thesis" means the thesis's Morris and Sobol designs,
-whose parameter list predates the repairs (`PARAMETER_AUDIT_R3.md`); "tested" means a one-at-a-time test is recorded;
+whose parameter list predates the repairs (parameter audit R3); "tested" means a one-at-a-time test is recorded;
 "no" means it has not been varied yet (the new parameter list, N18, should take these up).
 
 | # | Area | Assumption | Value | Basis | Varied | Where |
@@ -98,9 +98,9 @@ whose parameter list predates the repairs (`PARAMETER_AUDIT_R3.md`); "tested" me
 | A28 | EVA | IMAP's 57 m2 low flats are pre-1992 dwellings | | decision | no | R4 step 8 |
 | A29 | EVA | Incomes spread evenly within a census bracket; payers of housing costs in six equal groups per cell | | assumed | no | R4 steps 4, 5b |
 | A30 | EVA | 1996 and 2001 housing costs: the 2006 census moved by the ratio of the type's medians | | constructed | no | R4 step 5b |
-| A31 | EVA | Gas tariff before 2006 falls back 3 % a year | | constructed | no | notebook (`gas_tariff` column) |
-| A32 | Solar adoption | Tenure before 2006 held at the 2006 shares | | assumed | no | `STEP1_DATA.md` |
-| A33 | Solar adoption | Exports before November 2009 credited at the retail rate | | assumed | no | `STEP1_DATA.md` |
+| A31 | EVA | Gas tariff before 2006 falls back 3 % a year; all EVA money in real 2019 dollars (R23: gas 2006-2017 from the 2017 Gas Price Trends Review in 2019 dollars, 2018 on Core Energy real January 2018 / 0.40 wholesale share x 1.02; incomes and housing costs deflated with `cpi_conversion`) | | constructed | no | notebook (`gas_tariff` column; cells 37, 41, 46, 59) |
+| A32 | Solar adoption | Tenure before 2006 held at the 2006 shares | | assumed | no | solar step 1 notes (local) |
+| A33 | Solar adoption | Exports before November 2009 credited at the retail rate | | assumed | no | solar step 1 notes (local) |
 | A34 | Solar adoption | Economics values marked `secondary` (10) or `assumed` (4): 2015-16 minimum feed-in tariffs, Solar Credits dates, Solar Homes cap and income limit, zone 4 rating, certificate price before 2011 | | secondary, assumed | planned | `rooftop_pv_economics_VIC.csv` |
 | A35 | Solar adoption | Self-consumed share by household type: min(load, PV) each half-hour; ESC 2019 Victorian load profile of the type's mean size made gross (PV homes' net import removed, 45 % of the sample), same daily shape all year, x 1.2 for homes that adopt PV, divided by the averaging bias (A45); fuel left out (3 points) | new systems: 0.35-0.55 (2012), 0.16-0.29 (2019) | constructed (ACIL Allen 2019 Figures 4.2 and 4.8, Table 3.5); checked against HECS 2012 (0.59 vs 0.67) and AER RIN (0.34-0.40 vs 0.37-0.43 with A43); no seasonal split (the NSLP-shaped sensitivity gives winter/summer 1.21 vs AER 2020 Table 17 1.31-1.38) | planned (factor 1.0-1.42; weather shape from NSLP 2002-2010 or MRIM with ERA5 temperature, about +-0.01; bias by month instead of day) | `rooftop_self_consumption_VIC.csv` |
 | A39 | Solar adoption | Cohort shares: households with unstated income and dwelling OTHER (0.5-0.8 %) spread like the rest; fuel independent of tenure within a census cell; open top income bracket ends at twice its lower bound; gross income stands in for the taxable income of the means tests | | assumed | no | `build_cohorts.py` |
@@ -117,3 +117,5 @@ whose parameter list predates the repairs (`PARAMETER_AUDIT_R3.md`); "tested" me
 | A38 | Demand | Off-market units of fuel types outside the recorded total (landfill gas, biogas, gas engines, diesel) supply demand the record leaves out; non-scheduled wind and hydro are in the record | | decision (N28): OpenElectricity counts registered non-scheduled units; its biogas and gas-engine techs were not fetched | no | `demandRecordFuels` |
 | A39 | Demand | In months where the record holds no wind (to November 2008; the model has wind rows from 2001), the model's wind output is demand the record leaves out: the expected output of every wind row, market and off-market (capacity x the month's capacity factor), is added to the monthly target. Months with recorded wind (from December 2008) are taken as recorded | | decision (R10 fix 1, Angela, 28 Nov 2026): `generation_consumption_historic.wind_gwh` is 0 to November 2008; measured in `experiments/validation/r10_fix_test_2026-11-28/` | no | `windOutsideRecord` (default false = v0.3.3) |
 | A40 | Market participation | A scheduled or semi-scheduled register row is centrally dispatched whatever its capacity; the 30 MW threshold is taken as applied by the registered dispatch type. Moves Hume Dam VIC (29 MW, S) and Waubra's 22.5 MW row into the primary market | | sourced (R10 fix 2): NER v142 2.2.2(a)/(b1), 2.2.7(a)/(e); non-scheduled units stay off-market (2.2.3(b), (f)) | no | `arena.scheduled/semiScheduled.minCapMarketGen` 0 |
+| A47 | Tariffs (mapping mode) | 1994-1998 residential tariff = the SECV schedule of 13 July 1993, the last published before the restructuring of the sector (Electricity Industry Act 1993; distribution businesses separated in 1994 and sold in 1995), held as the default tariff until the spot market starts (1999). The supply charge ($/quarter) is stored but not in `average_dckwh` | 9.37 c/kWh nominal (16.0-17.3 real 2019) | decision (R23, Angela, 9 Dec 2026); 1991-1993 sourced (SECV annual reports); no 1994-1998 franchise schedule found yet | no | `tariffshistoric` rows 1879-1883 |
+| A48 | Emissions | Landfill gas units (fuel types `Landfill Gas` and `Landfill Methane / Landfill Gas`, 17 rows, 51.5 MW, from 1993) emit 0.062 t CO2-e/MWh (before R23: Default's 0.023, the `Landfill` key matched no fuel type) | 0.062 | sourced: AEMO CDEII factor for landfill biogas methane, source "NGA 2018", in AEMO's MMS table GENUNITS Oct 2018 to at least July 2020 (`experiments/simulationData/co2eii_genunits_landfill_2016_2021.csv`); NGER Victorian landfill 0.052-0.057 | no | `VIC.yaml` keys `Landfill Gas`, `Landfill Methane / Landfill Gas` |

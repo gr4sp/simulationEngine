@@ -11,12 +11,12 @@ Inputs, all written by committed scripts:
   <dir>/seed_statistics.csv, seed_years.csv, seed_fuel_months.csv   seed_ensemble.py
   <dir>/seed_price_duration.csv, seed_halfhour_years.csv            seed_price_duration.py (and record_*.csv)
   <dir>/tariff_wholesale_basis.csv                                   tariff_wholesale_basis.py
-  r8_lcoe_2026-12-02/check_s1/<variant>/offer_rules_log.csv.gz       r8_lcoe.py check (seed 1): capacity by fuel,
+  r8_lcoe_2026-12-02/check_s1/<variant>/offer_rules_log.csv[.gz] r8_lcoe.py check (seed 1): capacity by fuel,
                                                                      offer prices and dispatch per unit and month
 Record: AEMO VIC1 monthly prices and OpenNEM generation by fuel (validation_statistics.load_price_comparator,
 load_inputs), as in the article's tables.
 
-Usage: python experiments/validation/r8_results.py [BASE_DIR=experiments/validation/ensemble_2026-11-28]
+Usage: python experiments/validation/r8_results.py [BASE_DIR=experiments/validation/ensemble_2026-11-28] [R8_ROOT=experiments/validation/r8_lcoe_2026-12-02]
 Writes r8_lcoe_2026-12-02/r8_results.md and r8_results_*.csv.
 """
 import os
@@ -38,6 +38,12 @@ FUELS = {"Coal": ("Coal generation (monthly)", ["Brown Coal"]),
          "Gas": ("Gas generation (monthly)", ["Gas Pipeline"]),
          "Wind": ("Wind generation (monthly)", ["Wind"]),
          "Hydro": ("Hydro generation (monthly, input)", ["Water"])}
+
+
+def read_log(variant):
+    """Offer-rule log of r8_lcoe.py check (seed 1): offer_rules_log.csv as written, or .csv.gz as archived up to v0.3.5."""
+    f = os.path.join(R8, "check_s1", variant, "offer_rules_log.csv")
+    return pd.read_csv(f if os.path.exists(f) else f + ".gz", encoding="cp1252")
 
 
 def summ(x):
@@ -67,6 +73,9 @@ def stat(X, k, ind, metric):
 
 def main():
     base = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(HERE, "ensemble_2026-11-28")
+    global R8
+    if len(sys.argv) > 2:
+        R8 = os.path.abspath(sys.argv[2])  # v0.3.6: OUT_ROOT of r8_lcoe.py make (and check: check_s1/ logs)
     dirs = {"base": base, "L1": os.path.join(R8, "L1"), "L2": os.path.join(R8, "L2")}
     X = load(dirs)
     V = ["base", "L1", "L2"]
@@ -147,7 +156,7 @@ def main():
         L.append(f"| {c[7:]} | {cell(v['base'], 1)} | {cell(v['L1'], 1)} | {cell(v['L2'], 1)} |")
 
     # 4. capacity factor by fuel against the record
-    log = pd.read_csv(os.path.join(R8, "check_s1", "base", "offer_rules_log.csv.gz"), encoding="cp1252")
+    log = read_log("base")
     log["year"] = log.month.str[:4].astype(int)
     log["hours"] = pd.to_datetime(log.month + "-01").dt.days_in_month * 24
     _, _, _, opennem, _ = vs.load_inputs(os.path.join(base, "run_s1")) if os.path.isdir(
@@ -213,7 +222,7 @@ def main():
           "price (-) |", "|---|---|---|---|---|---|"]
     fb_rows = []
     for k in ("L1", "L2"):
-        g = pd.read_csv(os.path.join(R8, "check_s1", k, "offer_rules_log.csv.gz"), encoding="cp1252")
+        g = read_log(k)
         g["year"] = g.month.str[:4].astype(int)
         g = g[(g.year >= FIRST) & (g.year <= LAST) & (g.market != "off") & (g["lcoe (half-hours)"] > 0)].copy()
         g["hours"] = pd.to_datetime(g.month + "-01").dt.days_in_month * 24
@@ -248,7 +257,7 @@ def main():
           "and source: R10 answer (28 Nov), `r10_offmarket_2026-11-28/r10_offmarket.md`.", "",
           "| Variant | Fuel, technology | 1999 ($/MWh) | 2009 ($/MWh) | 2019 ($/MWh) |", "|---|---|---|---|---|"]
     for k in ("L1", "L2"):
-        g = pd.read_csv(os.path.join(R8, "check_s1", k, "offer_rules_log.csv.gz"), encoding="cp1252")
+        g = read_log(k)
         g["year"] = g.month.str[:4].astype(int)
         g = g[(g.market != "off") & (g["lcoe (half-hours)"] > 0)]
         for (fu, te), h in g.groupby(["fuel", "tech"]):

@@ -13,6 +13,8 @@ Tariff MIN-MAX band: the rows active on 1 January (as r15_mapping.check_tariff),
 turned from pence into cents (x 5/6), as the fixed model does.
 
 Usage: python experiments/validation/mapping_mode_2026-12-01/r15_figures.py
+       python experiments/validation/mapping_mode_2026-12-01/r15_figures.py --article RUN_DIR OUT_DIR
+         (v0.3.6) the article figure only, from a run of mapping_mode_run.py (export_inputs.py first)
 Writes r15/public_regime_fixed.pdf/.png (the R15 figure from the fixes + AES run), r15/public_regime_article.pdf/.png
 (its article version, R18 point 3: no title, one-line y labels), r15/pre_post_aes.pdf/.png,
 r15/pre_post_aes_1985_1998.pdf/.png, r15/pre_post_aes.csv and r15/pre_post_aes.md.
@@ -74,8 +76,9 @@ def article_figure(s, name="public_regime_article"):
     (the caption is in the article); the tariff line labelled "AVG of the year's tariffs"; one-line y labels with
     units; thousands separators on consumption. Depression band, 1927 line and MIN-MAX band kept. The emissions and
     consumption panels hold one series each, so they have no legend (the y label names it).
-    Total emissions = consumption x k1, with network losses (r15_mapping.load_run; r15/verification.md: 1.064-1.092
-    times System GHG Emissions, which is before losses)."""
+    Total emissions = System GHG Emissions, recorded generation x emission factors before network losses (R21, Angela,
+    4 Dec 2026). Up to 4 Dec the panel showed consumption x k1, 1.064-1.092 times higher: the consumption input is
+    generation entering the network, so k1 added the losses a second time (r21/r21_options.md)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -84,7 +87,7 @@ def article_figure(s, name="public_regime_article"):
     thousands = FuncFormatter(lambda v, _: f"{v:,.0f}")
     fig, ax = plt.subplots(3, 1, figsize=(7.5, 8.2), sharex=True, constrained_layout=True)
     panels = [("tariff_real2019_ckwh", "Tariff (real 2019 c/kWh, log scale)", "#c0392b"),
-              ("total_emissions_mt", "Total emissions (Mt CO$_2$-e)", "#7f4f24"),
+              ("generation_emissions_mt", "Total emissions (Mt CO$_2$-e)", "#7f4f24"),
               ("consumption_gwh", "Consumption (GWh)", "#1f5f8b")]
     for i, (a, (col, lab, colr)) in enumerate(zip(ax, panels)):
         a.axvspan(1929.5, 1933.5, color="0.85", lw=0, label="Great Depression (1930-1933)" if i == 0 else None)
@@ -231,5 +234,25 @@ def main():
     print("\n".join(L))
 
 
+def article_only(run_dir, out_dir):
+    """v0.3.6: the article figure (article_figure) from one run of mapping_mode_run.py, with the tariff MIN-MAX band of
+    the exported tariff rows (export_inputs.py first). Writes OUT_DIR/public_regime_article.pdf/.png."""
+    global OUT
+    m, y = rm.load_run(os.path.join(run_dir, "csv", "VIC"))
+    s = rm.yearly(m, y)
+    band = tariff_band()
+    s["tariff_min_real2019_ckwh"] = band["min"]
+    s["tariff_max_real2019_ckwh"] = band["max"]
+    print(f"tariff AVG recomputed vs the run, largest difference: "
+          f"{(s.tariff_real2019_ckwh - band['avg']).abs().max():.2e} c/kWh")
+    os.makedirs(out_dir, exist_ok=True)
+    OUT = out_dir
+    article_figure(s)
+
+
 if __name__ == "__main__":
-    main()
+    if "--article" in sys.argv:
+        i = sys.argv.index("--article")
+        article_only(os.path.abspath(sys.argv[i + 1]), os.path.abspath(sys.argv[i + 2]))
+    else:
+        main()
