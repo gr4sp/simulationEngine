@@ -353,7 +353,7 @@ If you use GR4SP, please cite the software using the metadata in [`CITATION.cff`
 The version used in the methods article (in preparation) is the release `v0.3.6` (R23: SECV tariffs 1991-1998
 sourced, landfill emission factor 0.062 t CO2-e/MWh from AEMO CDEII, emission-factor sources in `VIC.yaml`,
 energy-vulnerability indicators in real January 2019 dollars; no committed outputs, [`REPRODUCE.md`](REPRODUCE.md)
-regenerates them), DOI *pending* (added once Zenodo archives the release).
+regenerates them), [10.5281/zenodo.25080683](https://doi.org/10.5281/zenodo.25080683).
 Earlier: `v0.3.5` (R15 mapping-mode repairs for the public regime 1920-1998: pence to cents before 1966, each fuel
 counted once, gas matched, 1990-1998 consumption from the Australian Energy Statistics, production and system emissions
 written; it holds the validation ensemble, figures and tables of that version),
